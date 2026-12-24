@@ -27,7 +27,6 @@ Pull the horn fuse while testing on the bench.
 | 2 | Under power, no way | 2 prolonged every 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short every 110 s |
 | 4 | At anchor, warning | short–prolonged–short every 55 s |
-| 5 | Test | one short blast |
 
 Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-led).
 
@@ -35,7 +34,7 @@ Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-le
 
 | Pico pin | GPIO | Function |
 |---|---|---|
-| 4, 5, 6, 7, 9 | GP2–GP6 | rotary switch positions 1–5 to GND (internal pull-ups); position 0 unwired = OFF |
+| 4, 5, 6, 7 | GP2–GP5 | rotary switch positions 1–4 to GND (internal pull-ups); position 0 unwired = OFF |
 | 19 | GP14 | coil sense: COIL− via 100 k / 22 k divider, 3.3 V zener to GND; low = coil energised |
 | 20 | GP15 | relay MOSFET gate (IRLZ34N low side, 100 Ω series, 100 k to GND) |
 | 21 | GP16 | panel LED via 330 Ω |

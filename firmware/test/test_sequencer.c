@@ -106,13 +106,6 @@ static void test_patterns(void)
     CHECK(m.on_at[1] - m.off_at[0] == L_(T_GAP_TWO_LONG), "two-prolonged gap %ld", m.on_at[1] - m.off_at[0]);
 }
 
-static void test_test_mode_once(void)
-{
-    sim_t m; sim_init(&m);
-    sim_run(&m, MODE_TEST, 10L * 60 * TPS);
-    CHECK(m.n_on == 1 && blast_len(&m, 0) == L_(T_SHORT), "test mode: %d blasts", m.n_on);
-}
-
 static void test_mode_change_restarts(void)
 {
     sim_t m; sim_init(&m);
@@ -325,7 +318,6 @@ int main(void)
     test_invalid_position_reads_off();
     test_off_is_silent();
     test_patterns();
-    test_test_mode_once();
     test_mode_change_restarts();
     test_switch_bounce_ignored();
     test_manual_restarts_cycle();
