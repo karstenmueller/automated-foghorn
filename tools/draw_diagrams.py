@@ -30,9 +30,10 @@ for c in range(1, COLS + 1):
     s.append(f"<text x='{X(c)}' y='{Y(1)-28}' {FONT} font-size='12' text-anchor='middle' fill='#7a6a4a'>{chr(64+c)}</text>")
     for r in range(1, ROWS + 1):
         s.append(f"<circle cx='{X(c)}' cy='{Y(r)}' r='3.5' fill='white' stroke='#b08a56' stroke-width='1'/>")
-# cuts under the Pico (column L = 12) rows 1-21
-for r in range(1, 22):
-    x, y = X(12), Y(r)
+# cuts under the Pico (column L = 12) rows 1-21, row 17 at H (Q2 base strip
+# isolated from GP13) and row 27 at V (R6 between J1 and D1)
+for c, r in [(12, r) for r in range(1, 22)] + [(8, 17), (22, 27)]:
+    x, y = X(c), Y(r)
     s.append(f"<path d='M{x-7} {y-7} L{x+7} {y+7} M{x+7} {y-7} L{x-7} {y+7}' stroke='#d0021b' stroke-width='3'/>")
 
 def label(x, y, t, anchor="start", size=13, color="#1b2a3a", weight="normal"):
@@ -85,10 +86,18 @@ link(2, 18, 25, "#111")      # GND  Pico -> GND bus
 link(19, 2, 24, "#d0021b")   # 5 V  -> VSYS
 link(13, 22, 25, "#111")     # GND  row 22 (LED-) -> GND bus
 
-# Left: sense and gate
-resistor(4, 18, 19, "R4", "33k");      label(X(4)-10, Y(18)-12, "R4 33k", "end", 12)
-diode(5, 19, 18, "D4");                label(X(5)+10, Y(18)-12, "D4 3V3", size=12)
-resistor(7, 19, 23, "R3", "100k");     label(X(7)+10, Y(21)+4, "R3 100k", size=12)
+# Left: sense transistor Q2 and gate
+resistor(6, 17, 18, "R4", "100k");     label(X(5)+4, Y(15)+4, "R4 100k", size=12)
+resistor(7, 17, 23, "R3", "100k");     label(X(7)-10, Y(16)+4, "R3 100k", "end", 12)
+# Q2 BC547, flat side down: C row 19 (GP14), B row 17 (base strip), E row 18 (GND), legs formed
+for c, r in ((3, 19), (4, 17), (5, 18)):
+    lead(c, r)
+s.append(f"<path d='M{X(3)-9} {Y(18)+2} L{X(5)+9} {Y(18)+2} A 15 13 0 0 0 {X(3)-9} {Y(18)+2} Z' fill='#222' fill-opacity='0.8'/>")
+for c, r in ((3, 19), (4, 17), (5, 18)):
+    s.append(f"<line x1='{X(c)}' y1='{Y(18)}' x2='{X(c)}' y2='{Y(r)}' stroke='#555' stroke-width='2'/>")
+label(X(4), Y(18)-1, "Q2", "middle", 10, "white", "bold")
+label(X(1)-62, Y(17)+4, "Q2 BC547", "end", 12, "#1b2a3a", "bold")
+label(X(1)-62, Y(18)+4, "C 19 · B 17 · E 18", "end", 11, "#3d4c5c")
 resistor(5, 20, 21, "R1", "100");      label(X(5)+10, Y(20)+18, "R1 100Ω", size=12)
 resistor(6, 21, 25, "R2", "100k");     label(X(6)+10, Y(24)+4, "R2 100k", size=12)
 # Q1 upright TO-220: G row 21, D row 23, S row 25 (legs splayed to 0.2 in)
@@ -132,9 +141,15 @@ label(X(21), (Y(25)+Y(26))/2+5, "+", "middle", 13, "white", "bold")
 lead(22, 25); lead(22, 26)
 s.append(f"<rect x='{X(22)-7}' y='{Y(25)+3}' width='14' height='{P-6}' rx='5' fill='#e0a030'/>")
 
+# R6 22 ohm lying on row 27 across the cut at V: J1 side (W) to D1 side (T)
+lead(20, 27); lead(23, 27)
+s.append(f"<line x1='{X(20)}' y1='{Y(27)}' x2='{X(23)}' y2='{Y(27)}' stroke='#555' stroke-width='2'/>")
+s.append(f"<rect x='{X(20)+10}' y='{Y(27)-6}' width='{3*P-20}' height='12' rx='5' fill='#d9c08a' stroke='#8a6d2f'/>")
+label((X(20)+X(23))/2, Y(27)+22, "R6 22Ω 1 W", "middle", 12)
+
 # J1 5.08 mm, column X rows 23, 25, 27, body overhanging the right edge
 s.append(f"<rect x='{X(24)-14}' y='{Y(23)-16}' width='44' height='{4*P+32}' rx='3' fill='#2b6cb0' fill-opacity='0.25' stroke='#2b6cb0' stroke-width='2'/>")
-for r, t in ((23, "COIL−"), (25, "GND"), (27, "+12 V")):
+for r, t in ((23, "COIL−"), (25, "GND"), (27, "+12 V switched")):
     lead(24, r); label(X(24)+36, Y(r)+4, t, size=13, color="#2b6cb0", weight="bold")
 label(X(24)+36, Y(28)+10, "J1 → boat", size=13, color="#2b6cb0", weight="bold")
 
@@ -149,11 +164,13 @@ ly = Y(ROWS) + 100
 items = [
     ("D1 1N4007", "row 27 → 26, band on 26"),
     ("D2 P6KE18A", "row 26 → 25, band on 26"),
-    ("C1 100 µF/35 V", "+ on row 26"),
+    ("C1 470 µF/35 V", "+ on row 26"),
     ("C2 330 nF", "rows 25–26"),
     ("C3 10 µF", "+ on row 24 (5 V)"),
     ("U1 78L05", "OUT 24, GND 25, IN 26, flat side right"),
-    ("R1 100 Ω · R2 100 k", "R3 100 k · R4 33 k · R5 330 Ω"),
+    ("R1 100 Ω · R2 100 k", "R3 100 k · R4 100 k · R5 330 Ω"),
+    ("R6 22 Ω 1 W", "row 27, T to W, across the cut at V"),
+    ("Q2 BC547", "C row 19, B row 17, E row 18, legs formed"),
     ("Links", "red = 5 V to VSYS, black = GND"),
 ]
 for i, (a, b) in enumerate(items):

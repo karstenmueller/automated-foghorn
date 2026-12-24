@@ -34,8 +34,8 @@ Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-le
 
 | Pico pin | GPIO | Function |
 |---|---|---|
-| 4, 5, 6, 7 | GP2–GP5 | rotary switch positions 1–4 to GND (internal pull-ups); position 0 unwired = OFF |
-| 19 | GP14 | coil sense: COIL− via 100 k / 33 k divider, 3.3 V zener to GND; low = coil energised |
+| 4, 5, 6, 7 | GP2–GP5 | rotary switch pole A, positions 1–4 to GND (internal pull-ups); position 0 unwired = OFF |
+| 19 | GP14 | coil sense through NPN Q2 (BC547, base on COIL− via 100 k, 100 k base–emitter), internal pull-up; high = COIL− at ground (coil energised, button pressed or relay missing) |
 | 20 | GP15 | relay MOSFET gate (IRLZ34N low side, 100 Ω series, 100 k to GND) |
 | 21 | GP16 | panel LED via 330 Ω |
 | – | GP25 | on-board LED, mirrors the panel LED |
@@ -52,6 +52,8 @@ Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-le
   1 s. The automatic signals keep running, so a broken sense wire can never
   silence a working horn.
 * A short or an open between switch positions reads as OFF.
+* At position 0 the switch's second pole cuts the supply, so the controller
+  draws nothing. Q2 keeps COIL− away from the unpowered GP14 pad.
 
 ## Build from source
 
