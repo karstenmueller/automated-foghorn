@@ -95,10 +95,19 @@ static void test_patterns(void)
     const long stopped[] = { L_(T_PROLONGED), L_(T_PROLONGED) };
     const long sail[]    = { L_(T_PROLONGED), L_(T_SHORT), L_(T_SHORT) };
     const long anchor[]  = { L_(T_SHORT), L_(T_PROLONGED), L_(T_SHORT) };
+    const long towed[]   = { L_(T_PROLONGED), L_(T_SHORT), L_(T_SHORT), L_(T_SHORT) };
     expect_pattern(MODE_POWER_WAY,     way,     1, L_(T_PERIOD_UNDERWAY), "power way");
     expect_pattern(MODE_POWER_STOPPED, stopped, 2, L_(T_PERIOD_UNDERWAY), "power stopped");
     expect_pattern(MODE_SAIL,          sail,    3, L_(T_PERIOD_UNDERWAY), "sail");
     expect_pattern(MODE_ANCHOR,        anchor,  3, L_(T_PERIOD_ANCHOR),   "anchor");
+    expect_pattern(MODE_TOWED,         towed,   4, L_(T_PERIOD_UNDERWAY), "towed");
+
+    /* Rule 35(e): the four blasts follow each other with 1 s gaps */
+    sim_t t; sim_init(&t);
+    sim_run(&t, MODE_TOWED, 20 * TPS);
+    for (int i = 1; i < 4; i++) {
+        CHECK(t.on_at[i] - t.off_at[i - 1] == L_(T_GAP), "towed: gap %d is %ld", i, t.on_at[i] - t.off_at[i - 1]);
+    }
 
     /* Rule 35(b): about 2 s between the two prolonged blasts */
     sim_t m; sim_init(&m);
@@ -199,7 +208,7 @@ static void test_led_codes(void)
         sim_run(&m, (fog_mode_t)mode, 12 * TPS);           /* past the first pattern */
         int flashes; long gap;
         led_stats(&m, (fog_mode_t)mode, 50L * TPS, &flashes, &gap); /* 10 frames of 5 s */
-        CHECK(m.n_on <= (mode == MODE_ANCHOR ? 7 : 3), "mode %d: blasts inside LED window", mode);
+        CHECK(m.n_on <= (mode == MODE_ANCHOR ? 7 : mode == MODE_TOWED ? 4 : 3), "mode %d: blasts inside LED window", mode);
         if (mode != MODE_ANCHOR) {   /* anchor repeats every 55 s: window has no blast either way */
             CHECK(flashes == 10 * mode, "mode %d: %d flashes in 50 s, expected %d", mode, flashes, 10 * mode);
         }

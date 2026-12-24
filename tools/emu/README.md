@@ -2,7 +2,7 @@
 
 `test-firmware.mjs` runs the built `foghorn.uf2` on rp2040js, an RP2040
 emulator, and checks the relay output GP15 and the LED GP16 while it drives
-the switch inputs GP2–GP5 and the coil sense input GP14. CI runs it after the
+the switch inputs GP2–GP6 and the coil sense input GP14. CI runs it after the
 firmware build (job "Build foghorn.uf2").
 
 ```sh
