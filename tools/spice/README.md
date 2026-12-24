@@ -34,7 +34,7 @@ simply. The checks keep a margin for that.
 * **Relay coil:** 85 Ω and 0.25 H, typical for a 12 V automotive relay; not measured.
 * **Q2 BC547:** Gummel-Poon with hFE 110, the datasheet minimum for the B group is higher; a weaker transistor only makes Q2 saturate less deeply, and the cases keep a margin for that.
 * **RP2040 pad:** clamp diodes to IOVDD and GND; pull-up 50–80 kΩ (the RP2040's range); with the switch at Off, IOVDD is 0 V and there is no pull-up.
-* **Switch gap:** the CKF1050 breaks before it makes; Lorlin gives no gap time, 30 ms is assumed. The supply pole sits before R6, D1 and C1, so C1 bridges the gap.
+* **Switch gap:** the CKF1030 breaks before it makes; Lorlin gives no gap time, 30 ms is assumed. The supply pole sits before R6, D1 and C1, so C1 bridges the gap.
 * **78L05:** behavioural, 1.7 V dropout, loaded with the Pico's 25 mA.
 * **P6KE18A:** diode with 17.1 V breakdown; source resistance of battery and wiring 0.5 Ω.
 
