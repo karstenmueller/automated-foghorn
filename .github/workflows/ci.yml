@@ -1,7 +1,7 @@
 # CI for the fog horn controller
 #
-#   development  push -> tests, firmware build, drawing check
-#   PR to main   same checks; merging is the release step
+#   development  push -> host tests, release-script tests, drawing check
+#   PR to main   the same plus the firmware build; merging is the release step
 #   main         push (merged PR) -> checks, then the next version is worked out
 #                from the Conventional Commits since the last tag v<x.y.z>
 #                (tools/release.py): BREAKING -> major, feat -> minor,
@@ -91,7 +91,9 @@ jobs:
         run: make -C firmware/test cppcheck
 
   firmware:
-    name: Firmware (Pico SDK)
+    name: Build foghorn.uf2
+    # pull requests and main only; pushes to development run the host tests
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     needs: version
     runs-on: ubuntu-24.04
     steps:
