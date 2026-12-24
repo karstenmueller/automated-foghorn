@@ -24,6 +24,11 @@ on:
 permissions:
   contents: read
 
+# bash -eo pipefail for every run step, so a failing command in a pipe fails the job
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ci-${{ github.ref }}
   # never cancel a run on main half-way through a release; queue it instead
@@ -48,7 +53,6 @@ jobs:
         run: python3 tools/test_release.py
       - name: Work out the next version
         id: next
-        shell: bash   # pipefail, so tee does not hide a failure
         run: |
           python3 tools/release.py --notes release-notes.md --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -f release-notes.md ]; then cat release-notes.md >> "$GITHUB_STEP_SUMMARY"; else : > release-notes.md; fi
@@ -120,7 +124,6 @@ jobs:
           arm-none-eabi-size firmware/build/foghorn.elf | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run foghorn.uf2 on an emulated Pico (rp2040js)
         working-directory: tools/emu
-        shell: bash   # pipefail, so tee does not hide a failure
         run: |
           npm ci --no-audit --no-fund
           node test-firmware.mjs ../../firmware/build/foghorn.uf2 | tee -a "$GITHUB_STEP_SUMMARY"
@@ -138,7 +141,6 @@ jobs:
       - name: Install ngspice
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ngspice
       - name: Check voltages and limits of the analog circuit
-        shell: bash   # pipefail, so tee does not hide a failure
         run: python3 tools/spice/check_circuit.py | tee -a "$GITHUB_STEP_SUMMARY"
 
   drawings:
