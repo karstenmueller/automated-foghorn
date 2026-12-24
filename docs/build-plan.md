@@ -100,7 +100,7 @@ Prices incl. VAT, without shipping.
 | Relay K1 12 V / 40 A with socket | 6–8 € \[UNSICHER\] |
 | Fuse holder with fuse | about 3 € |
 | Label film, laminated | about 2 € |
-| Horn: ROCA marine signal horn 12 V, 110 dB at 1 m, IP68, 90 × 80 × 50 mm (SVB 53554, ROCA 460701) | 41.97 € excl. VAT, about 49.94 € incl. VAT |
+| Horn: Marco MT1-L (low tone), 12 V, 410 Hz, 114 dB(A), 5 A, chrome-plated brass with mounting bracket (Toplicht 3409-001) | from 48.90 € (Toplicht, 24 Dec 2026) |
 | **Total** | **about 100–105 €** |
 
 Without the horn the controller costs about 50–55 €. The gap to the PBO original (£30 per the article) comes mostly from the sealed enclosure and the sealed switch. A plain junction box and an open switch save about 15 €, at the cost of moisture resistance.
@@ -113,7 +113,7 @@ Without the horn the controller costs about 50–55 €. The gap to the PBO orig
 - **Manual button:** from K1 pin 85 to ground, in parallel with the box. It now switches only the relay coil, so a small cable is enough, and it works with the box off or failed. If the button today switches the horn current directly, rewire it this way.
 - **Box supply:** J1 +12 V from its own 1 A fuse, J1 GND to the ground bus. Control wiring: 3 × 0.75 mm² is enough.
 
-**Horn:** ROCA marine signal horn 12 V (SVB 53554), screw-mounted with 40 mm hole spacing, IP68, polarity-free according to the SVB Q&A. SVB lists neither the current draw nor the frequency. Measure the current on the bench (one blast with a clamp meter or the multimeter’s 10 A range) and choose the horn fuse at about 1.5 × that value; size the horn cable from the table below. \[UNSICHER: compact horns of this size typically draw a few amperes; not confirmed for this model\]
+**Horn:** Marco MT1-L (low tone), 12 V, 410 Hz, 114 dB(A), 5 A, chrome-plated brass with its own bracket. It sits on the front of the mast just below the spreader, trumpet pointing forward and slightly down so water drains, clear of halyards and sails. A horn with little current suits the mast: compressor horns draw 15–20 A and would need much heavier cable up the mast. Horn fuse: 10 A.
 
 ![Wiring on board](images/wiring.png)
 
@@ -127,12 +127,44 @@ Cross-section for at most 5 % voltage drop (cable length = out and back):
 | 8 m | 2.5 mm² | 6 mm² | 10 mm² | 10 mm² |
 | 12 m | 4 mm² | 10 mm² | 16 mm² | 16 mm² |
 
+### Cable runs for a mast-mounted horn
+
+Example installation on a Contessa 32: horn just below the (single) spreader, keel-stepped mast with the cable inside it, battery, horn fuse and relay K1 in the quarter berth about 1.5 m aft of the chart table, controller at the chart table.
+
+Assumptions: spreader 5.94 m (19'6") above the coach roof, horn 0.5 m below it; cable leaves the mast about 1.5 m below deck; mast foot to chart table about 3.5 m of cable run \[UNSICHER: estimated, measure on board\]; 10 % added to every length.
+
+| No. | From → to | Length | Cross-section | Fuse |
+| --- | --- | --- | --- | --- |
+| 1 | Battery + → horn fuse → K1 pin 30 | 0.5 m | 4 mm² | 10 A, at the battery |
+| 2 | K1 pin 87 → horn + (quarter berth → chart table → mast foot → up the mast) | 13.5 m | 4 mm² | – |
+| 3 | Horn − → battery − or negative bus (same route) | 13.5 m | 4 mm² | – |
+| 4 | K1 pin 86 → +12 V after the horn fuse | 0.2 m | 0.75 mm² | horn fuse |
+| 5 | K1 pin 85 → controller COIL− | 2 m | 0.75 mm² | – |
+| 6 | Controller +12 V and GND ← switch panel | 1 m each | 0.75 mm² | F1 1 A |
+| 7 | Manual button (cockpit) → K1 pin 85 and ground | 2–3 m \[UNSICHER\] | 0.75 mm² | – |
+
+Runs 2 and 3 are one tinned duplex cable 2 × 4 mm², about 14 m. Where the relay sits does not change this: the horn current always flows battery → fuse → relay → horn → battery.
+
+Voltage drop in the horn circuit (26.9 m out and back, 5 A, relative to 12 V), ΔU = ρ × L × I / A with ρ = 0.0175 Ω·mm²/m at 20 °C and 0.0195 at 50 °C:
+
+| Cross-section | 20 °C | 50 °C |
+| --- | --- | --- |
+| 1.5 mm² | 1.57 V (13.1 %) | 1.75 V (14.6 %) |
+| 2.5 mm² | 0.94 V (7.9 %) | 1.05 V (8.8 %) |
+| **4 mm²** | **0.59 V (4.9 %)** | 0.66 V (5.5 %) |
+| 6 mm² | 0.39 V (3.3 %) | 0.44 V (3.6 %) |
+
+4 mm² meets the usual 5 % limit; only a warm mast takes it just above, which makes the horn very slightly quieter. 6 mm² would reach the 3 % used for critical loads but is much harder to pull through the mast.
+
+- At the mast foot below deck: a disconnect for 2 × 4 mm² (terminal block or two-pole connector) so the mast can be unstepped.
+- At the horn: a drip loop before the cable enters the mast; secure the cable inside the mast against slapping, ideally in a conduit.
+
 ## Firmware
 
-- Folder [`firmware/`](../firmware/): `src/main.c` (Pico SDK, C), `src/sequencer.c` (signal logic, hardware independent), host tests in `test/`, ready-built `foghorn.uf2`.
+- Source in the repository folder `firmware/`: `src/sequencer.c` (signal logic, hardware independent), `src/app.c` (GPIOs, 10 ms tick, watchdog), `src/main.c`, host tests in `test/`. The ready-to-flash `foghorn.uf2` is attached to each [GitHub release](../../../releases/latest).
 - **Flash:** hold BOOTSEL, plug in USB, copy `foghorn.uf2` to the RPI-RP2 drive.
 - **Build yourself:** `export PICO_SDK_PATH=…; cmake -B build && cmake --build build`.
-- **Tested:** sequencer on the host (all tests pass); firmware builds without warnings with Pico SDK 2.1.1. Not yet run on a Pico.
+- **Tested:** sequencer and board layer on the host (unit tests, a week of simulated running, 24 h of random inputs), with sanitizers, as 32-bit code, with line coverage above 90 % and static analysis; firmware builds without warnings with Pico SDK 2.1.1. GitHub Actions runs all of this on every push and pull request. Not yet run on a Pico.
 
 LED codes: position n = n flashes every 5 s; position 0 = short heartbeat every 5 s; steady while the horn sounds; fast flicker = fault. Full table in the README, section [Status LED](../README.md#status-led).
 

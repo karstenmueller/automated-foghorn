@@ -57,7 +57,7 @@ Notes:
 | Path | Content |
 |---|---|
 | [`docs/build-plan.md`](docs/build-plan.md) | complete build plan: circuit, board, enclosure, bill of materials, wiring, commissioning |
-| [`firmware/`](firmware/) | Pico SDK source, host tests, ready-to-flash `foghorn.uf2` |
+| [`firmware/`](firmware/) | Pico SDK source and host tests; the ready-to-flash `foghorn.uf2` is on the [Releases](../../releases/latest) page |
 | [`hardware/drawings/`](hardware/drawings/) | stripboard layout and on-board wiring (SVG + PNG) |
 | [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 110 × 80 mm at 254 dpi |
 | [`tools/draw_diagrams.py`](tools/draw_diagrams.py) | regenerates the drawings |
@@ -65,7 +65,7 @@ Notes:
 ## Quick start
 
 1. Build the board from the [stripboard layout](hardware/drawings/stripboard.png).
-2. Hold BOOTSEL on the Pico, plug in USB, copy [`firmware/foghorn.uf2`](firmware/foghorn.uf2) to the `RPI-RP2` drive.
+2. Download `foghorn.uf2` from the [latest release](../../releases/latest). Hold BOOTSEL on the Pico, plug in USB and copy the file to the `RPI-RP2` drive.
 3. Wire it as in the [wiring diagram](hardware/drawings/wiring.png) and work through the commissioning checklist in the build plan.
 
 ## Building the firmware
@@ -74,5 +74,34 @@ Notes:
 cd firmware
 export PICO_SDK_PATH=/path/to/pico-sdk   # tested with 2.1.1
 cmake -B build && cmake --build build    # -> build/foghorn.uf2
-make -C test                             # host unit tests
 ```
+
+## Tests
+
+```sh
+make -C firmware/test            # unit tests: sequencer and board layer (stubbed Pico SDK)
+make -C firmware/test sanitize   # with AddressSanitizer and UndefinedBehaviorSanitizer
+make -C firmware/test m32        # as 32-bit code, like the RP2040 (needs gcc-multilib)
+make -C firmware/test coverage   # fails below 90 % line coverage (needs gcovr)
+make -C firmware/test cppcheck   # static analysis
+```
+
+The tests cover the signal patterns and intervals, switch debouncing, the
+manual button, fault detection, the LED codes, switching to Off in the middle
+of a blast, a week of simulated running, 24 hours of random inputs, the
+switch reading, the 10 ms tick with catch-up after a stall, and the order in
+which the outputs are set up at start.
+
+## Development and releases
+
+* Work happens on the `development` branch. Every push runs CI.
+* A release is a pull request from `development` into `main`. CI runs the
+  same checks on the pull request.
+* After the merge, CI builds `foghorn.uf2` and publishes it as GitHub release
+  `v<version>`, where the version is `pico_set_program_version` in
+  `firmware/CMakeLists.txt`. Bump it in the pull request; a version that is
+  already released is not published again.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the host tests
+with gcc and clang, the firmware build, and a check that the SVG drawings match
+`tools/draw_diagrams.py`.

@@ -6,14 +6,15 @@ Automatic COLREGS Rule 35 fog signals for a small yacht. Based on Nick Tyler,
 a rotary switch selects the signal, a relay drives the existing horn, and the
 manual horn button stays wired in parallel.
 
-**Status:** sequencer host-tested, firmware builds with Pico SDK 2.1.1.
-Not yet run on a Pico.
+**Status:** sequencer and board layer host-tested, firmware builds with
+Pico SDK 2.1.1. Not yet run on a Pico.
 
 ## Flashing (no tools needed)
 
 1. Hold the BOOTSEL button on the Pico and plug in USB.
 2. The Pico appears as drive `RPI-RP2`.
-3. Copy `foghorn.uf2` onto it. The Pico restarts and runs the controller.
+3. Copy `foghorn.uf2` from the [latest release](../../../releases/latest) onto it.
+   The Pico restarts and runs the controller.
 
 Pull the horn fuse while testing on the bench.
 
@@ -58,7 +59,13 @@ Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-le
 ```
 export PICO_SDK_PATH=/path/to/pico-sdk   # tested with 2.1.1
 cmake -B build && cmake --build build    # -> build/foghorn.uf2
-make -C test                             # host unit tests of the sequencer
+make -C test                             # host unit tests
 ```
 
-`src/sequencer.c` is hardware independent; `src/main.c` holds only the Pico I/O.
+| File | Content |
+|---|---|
+| `src/sequencer.c` | signal logic, hardware independent |
+| `src/app.c` | GPIOs, 10 ms tick, watchdog (board layer) |
+| `src/main.c` | `app_init()` and the main loop |
+| `test/test_sequencer.c` | tests of the signal logic |
+| `test/test_app.c`, `test/stubs/` | tests of the board layer against a stubbed Pico SDK |
