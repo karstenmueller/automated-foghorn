@@ -107,7 +107,7 @@ Without the horn the controller costs about 50–55 €. The gap to the PBO orig
 
 ## Wiring on board
 
-- **Relay K1:** a standard 12 V automotive relay (ISO, 4 pins) with built-in diode, mounted near the horn. If it has no diode, put a 1N4007 across pins 85/86 (cathode to 86).
+- **Relay K1:** a standard 12 V automotive relay (ISO, 4 pins) with built-in diode, mounted in the quarter berth next to the battery, together with the horn fuse. The place is dry and easy to reach, and the leads to the battery stay short. Where the relay sits does not change the length of the horn circuit: the horn current always runs battery → fuse → relay → horn → battery. If it has no diode, put a 1N4007 across pins 85/86 (cathode to 86).
 - **Horn circuit:** battery + → horn fuse → K1 pin 30; K1 pin 87 → horn +; horn − → ground. Cross-section from the table below.
 - **Relay coil:** K1 pin 86 → +12 V after the horn fuse; K1 pin 85 → box J1 COIL−.
 - **Manual button:** from K1 pin 85 to ground, in parallel with the box. It now switches only the relay coil, so a small cable is enough, and it works with the box off or failed. If the button today switches the horn current directly, rewire it this way.
