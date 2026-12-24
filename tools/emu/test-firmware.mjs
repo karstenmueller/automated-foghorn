@@ -5,9 +5,10 @@
 //
 //   node test-firmware.mjs path/to/foghorn.uf2
 //
-// The relay coil is modelled at the pins: while GP15 drives the MOSFET,
-// COIL- is pulled to ground, so GP14 reads low. A pressed manual button
-// does the same without GP15.
+// The relay coil and the sense transistor Q2 are modelled at the pins:
+// while GP15 drives the MOSFET, COIL- is pulled to ground, Q2 turns off and
+// GP14 reads high. A pressed manual button or a missing coil does the same
+// without GP15.
 
 import { readFileSync } from 'node:fs';
 import { ConsoleLogger, LogLevel, Simulator } from 'rp2040js';
@@ -69,8 +70,11 @@ class Board {
   }
 
   updateSense() {
-    const low = this.button || (this.relay && this.coilConnected);
-    this.mcu.gpio[PIN_SENSE].setInputValue(!low);
+    // COIL- is at ground while the button is pressed or the relay is driven,
+    // and with no coil connected (Q2's base resistor pulls it down). Then Q2
+    // is off and the pull-up holds GP14 high; otherwise Q2 pulls GP14 low.
+    const coilLow = this.button || this.relay || !this.coilConnected;
+    this.mcu.gpio[PIN_SENSE].setInputValue(coilLow);
   }
 
   press(on) { this.button = on; this.updateSense(); }
@@ -171,6 +175,18 @@ for (const [pos, want] of Object.entries(patterns)) {
   b.run(3);
   const after = b.pulses(PIN_LED, 25.5, 30);
   check(after.length <= 2, `stuck button released: flicker stops (${after.length} flashes in 4.5 s)`);
+}
+
+// 5b. Relay not connected: COIL- stays at ground. The fault timer runs only
+// while the controller is not driving the relay, so with position 3 the
+// fault shows 15 s after the first signal ends (at about 10 s).
+{
+  const b = new Board(3);
+  b.coilConnected = false;
+  b.updateSense();
+  b.run(30);
+  const flick = b.pulses(PIN_LED, 27, 28);
+  check(flick.length >= 8, `relay missing: LED flickers 15 s after the signal (${flick.length} flashes in 1 s)`);
 }
 
 // 6. Switch off in the middle of a prolonged blast: relay drops within about 1 s

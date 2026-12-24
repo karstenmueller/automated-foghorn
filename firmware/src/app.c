@@ -4,8 +4,10 @@
  * Pins (Pico board pin numbers in brackets):
  *   GP2..GP5  [4,5,6,7]    rotary switch positions 1..4 to GND
  *                          (internal pull-up, low = selected; position 0 unwired = OFF)
- *   GP14      [19]         coil sense: COIL- via 100k / 33k divider + 3.3 V zener
- *                          (low = COIL- at ground = coil energised, by us or by the button)
+ *   GP14      [19]         coil sense: NPN Q2 (BC547) with its base on COIL- via 100k,
+ *                          collector to GP14 with the internal pull-up
+ *                          (high = COIL- at ground = coil energised, by us or by the
+ *                          button, or coil missing; low = COIL- at battery voltage)
  *   GP15      [20]         relay MOSFET gate (IRLZ34N), high = horn on
  *   GP16      [21]         panel LED via 330 ohm, high = on
  *   GP25      (on board)   mirrors the panel LED
@@ -50,7 +52,7 @@ void app_init(void)
     }
     gpio_init(PIN_SENSE);
     gpio_set_dir(PIN_SENSE, GPIO_IN);
-    gpio_disable_pulls(PIN_SENSE);          /* the divider defines the level */
+    gpio_pull_up(PIN_SENSE);                /* Q2 pulls it low while COIL- is high */
 
     seq_init(&seq);
     watchdog_enable(WDT_TIMEOUT_MS, true);  /* pause while a debugger halts the core */
@@ -62,7 +64,7 @@ int app_run_once(void)
     sleep_until(next);
     int ticks = 0;
     while (absolute_time_diff_us(next, get_absolute_time()) >= 0 && ticks < MAX_CATCH_UP) {
-        seq_tick(&seq, app_read_switch(), !gpio_get(PIN_SENSE));
+        seq_tick(&seq, app_read_switch(), gpio_get(PIN_SENSE));
         next = delayed_by_ms(next, TICK_MS);
         ticks++;
     }

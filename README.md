@@ -12,7 +12,7 @@ Practical Boat Owner, 15 January 2026.
 
 | Pos | Mode | Signal | Interval |
 |---|---|---|---|
-| 0 | Off | manual button only | – |
+| 0 | Off, no power | manual button only | – |
 | 1 | Under power, making way | 1 prolonged | 110 s |
 | 2 | Under power, no way | 2 prolonged | 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
@@ -34,14 +34,14 @@ When several states apply, the one with the highest priority wins.
 |---|---|---|---|
 | 1 | Fault | fast flicker, 10 Hz | COIL− held at ground for more than 15 s: manual horn button stuck, relay coil not connected, or coil/sense wire broken. The automatic signals keep running. Clears by itself 1 s after COIL− is back to normal. |
 | 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast. |
-| 3 | Position 0 (Off) | one 50 ms flash every 5 s | Heartbeat: powered and running, no automatic signals. |
+| 3 | Off reading while powered | one 50 ms flash every 5 s | Heartbeat: the switch is between two detents or has a fault; no automatic signals. At position 0 itself the box has no power and the LED is dark. |
 | 4 | Positions 1–4 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
 
 Blink code per position (each code repeats every 5 s, at least 2.5 s dark in between):
 
 | Position | Mode | LED |
 |---|---|---|
-| 0 | Off | ▪ (short heartbeat) |
+| 0 | Off | dark (no power) |
 | 1 | Under power, making way | ● |
 | 2 | Under power, no way | ● ● |
 | 3 | Under sail | ● ● ● |
@@ -50,9 +50,10 @@ Blink code per position (each code repeats every 5 s, at least 2.5 s dark in bet
 Notes:
 
 * A new switch position is accepted once it has been stable for 1 s; the blink code then restarts, which confirms the change.
+* At position 0 the switch's second pole cuts the supply: the controller draws no current and the LED is dark. The manual horn button still works, since it switches the relay directly.
 * Between two detents, or with a short between switch contacts, the controller reads Off and shows the heartbeat.
 * A press of the manual horn button is not shown on the LED. The controller notices it and skips the automatic signal of that cycle.
-* LED dark: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
+* LED dark at positions 1–4: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
 
 ## Repository layout
 
@@ -93,8 +94,9 @@ make -C firmware/test cppcheck   # static analysis
 Two more checks run in CI:
 
 * **Circuit simulation** ([`tools/spice`](tools/spice/)): ngspice checks the
-  voltages at the Pico's pins for low battery, charging voltage, a 40 V spike
-  and the relay's switch-off kick, with resistor tolerances.
+  voltages at the Pico's pins for low battery, charging voltage, a 40 V spike,
+  the relay's switch-off kick and the unpowered Pico at Off, with resistor
+  tolerances, and the supply while the switch turns and when it switches on.
 * **Firmware on an emulated Pico** ([`tools/emu`](tools/emu/)): the built
   `foghorn.uf2` runs on rp2040js; the test drives the switch and the coil
   sense input and measures the relay and LED timing.
