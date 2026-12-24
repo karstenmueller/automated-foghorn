@@ -214,7 +214,10 @@ L(680, 162, "K1", "middle", 18, weight="bold"); L(680, 184, "12 V / 40 A", "midd
 L(680, 204, "with diode", "middle", 13)
 L(612, 135, "30", size=13, weight="bold"); L(612, 195, "86", size=13, weight="bold")
 L(748, 135, "87", "end", 13, weight="bold"); L(690, 252, "85", size=13, weight="bold")
-L(680, 88, "relay near the horn", "middle", 12, "#3d4c5c")
+t.append("<rect x='40' y='64' width='750' height='314' rx='12' fill='none' stroke='#7a8a9a' stroke-width='2' stroke-dasharray='10 7'/>")
+L(56, 88, "Quarter berth – battery, fuses and relay K1 side by side", size=13, color="#3d4c5c", weight="bold")
+L(800, 156, "up the mast", size=12, color="#3d4c5c")
+L(598, 396, "Chart table", size=12, color="#3d4c5c", weight="bold")
 # horn
 t.append("<path d='M930 110 L960 110 L1030 75 L1030 185 L960 150 L930 150 Z' fill='#f2f4f7' stroke='#1b2a3a' stroke-width='2'/>")
 L(985, 215, "Horn", "middle", 15, weight="bold")
