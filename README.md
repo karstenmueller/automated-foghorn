@@ -22,6 +22,36 @@ Practical Boat Owner, 15 January 2026.
 **Status:** firmware builds and its signal logic passes the host tests.
 Not yet run on real hardware.
 
+## Status LED
+
+The panel LED (GP16) and the Pico's on-board LED (GP25) show the same thing.
+When several states apply, the one with the highest priority wins.
+
+| Priority | State | LED | Meaning |
+|---|---|---|---|
+| 1 | Fault | fast flicker, 10 Hz | COIL− held at ground for more than 15 s: manual horn button stuck, relay coil not connected, or coil/sense wire broken. The automatic signals keep running. Clears by itself 1 s after COIL− is back to normal. |
+| 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast (and the test blast). |
+| 3 | Position 0 (Off) | one 50 ms flash every 5 s | Heartbeat: powered and running, no automatic signals. |
+| 4 | Positions 1–5 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
+
+Blink code per position (each code repeats every 5 s, at least 2.5 s dark in between):
+
+| Position | Mode | LED |
+|---|---|---|
+| 0 | Off | ▪ (short heartbeat) |
+| 1 | Power-driven, making way | ● |
+| 2 | Power-driven, stopped | ● ● |
+| 3 | Sailing | ● ● ● |
+| 4 | At anchor | ● ● ● ● |
+| 5 | Test | ● ● ● ● ● |
+
+Notes:
+
+* A new switch position is accepted once it has been stable for 1 s; the blink code then restarts, which confirms the change.
+* Between two detents, or with a short between switch contacts, the controller reads Off and shows the heartbeat.
+* A press of the manual horn button is not shown on the LED. The controller notices it and skips the automatic signal of that cycle.
+* LED dark: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
+
 ## Repository layout
 
 | Path | Content |

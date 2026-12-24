@@ -28,8 +28,7 @@ Pull the horn fuse while testing on the bench.
 | 4 | At anchor, warning | short–prolonged–short every 55 s |
 | 5 | Test | one short blast |
 
-Prolonged = 5 s, short = 1 s. LED: flashes n times every 3 s for position n,
-heartbeat in position 0, fast flicker = fault.
+Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-led).
 
 ## Pins
 
@@ -48,8 +47,10 @@ heartbeat in position 0, fast flicker = fault.
 * Relay output is driven low first, at every reset.
 * Hardware watchdog, 2 s.
 * One continuous blast is limited to 8 s.
-* COIL− held at ground for more than 15 s (stuck button or relay missing)
-  blocks the output and the LED flickers until it clears.
+* COIL− held at ground for more than 15 s (stuck button, relay missing or
+  broken sense wire) makes the LED flicker until COIL− is back to normal for
+  1 s. The automatic signals keep running, so a broken sense wire can never
+  silence a working horn.
 * A short or an open between switch positions reads as OFF.
 
 ## Build from source
