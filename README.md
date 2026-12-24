@@ -61,6 +61,7 @@ Notes:
 | [`hardware/drawings/`](hardware/drawings/) | stripboard layout and on-board wiring (SVG + PNG) |
 | [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 110 × 80 mm at 254 dpi |
 | [`tools/draw_diagrams.py`](tools/draw_diagrams.py) | regenerates the drawings |
+| [`tools/release.py`](tools/release.py) | works out the next version and the release notes from the commit messages |
 
 ## Quick start
 
@@ -97,11 +98,28 @@ which the outputs are set up at start.
 * Work happens on the `development` branch. Every push runs CI.
 * A release is a pull request from `development` into `main`. CI runs the
   same checks on the pull request.
-* After the merge, CI builds `foghorn.uf2` and publishes it as GitHub release
-  `v<version>`, where the version is `pico_set_program_version` in
-  `firmware/CMakeLists.txt`. Bump it in the pull request; a version that is
-  already released is not published again.
+* After the merge, CI works out the next version from the commit messages
+  since the last release tag (`tools/release.py`), builds `foghorn.uf2` with
+  that version, tags the commit `v<x.y.z>` and publishes a GitHub release with
+  release notes grouped by commit type. The version lives only in the tag;
+  nothing is committed back to `main`.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+They decide the version step:
+
+| Commits since the last release | Next version |
+|---|---|
+| `BREAKING CHANGE:` footer or `type!:` | major, e.g. 1.4.2 → 2.0.0 |
+| `feat:` | minor, e.g. 1.4.2 → 1.5.0 |
+| `fix:`, `perf:`, `refactor:`, `revert:` | patch, e.g. 1.4.2 → 1.4.3 |
+| only `docs:`, `ci:`, `test:`, `build:`, `chore:` | no release |
+
+Merge pull requests with a merge commit or by rebasing, so the individual
+commits reach `main`. A squash merge keeps only the pull request title, which
+must then be a Conventional Commit itself. Builds that are not releases carry
+the version `<x.y.z>-dev.<commit>`; a local build without CI reports
+`0.0.0-dev`.
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the host tests
-with gcc and clang, the firmware build, and a check that the SVG drawings match
-`tools/draw_diagrams.py`.
+with gcc and clang, the tests of the release script, the firmware build, and a
+check that the SVG drawings match `tools/draw_diagrams.py`.
