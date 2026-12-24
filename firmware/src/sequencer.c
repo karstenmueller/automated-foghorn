@@ -54,17 +54,6 @@ static bool pattern_on_at(const uint16_t *p, uint16_t pos)
     return false;
 }
 
-uint8_t seq_decode_switch(uint8_t adc)
-{
-    /* nominal 0, 51, 102, 153, 204, 255; thresholds half way between */
-    if (adc <= 25)  return MODE_OFF;
-    if (adc <= 76)  return MODE_POWER_WAY;
-    if (adc <= 127) return MODE_POWER_STOPPED;
-    if (adc <= 178) return MODE_SAIL;
-    if (adc <= 229) return MODE_ANCHOR;
-    return MODE_TEST;
-}
-
 void seq_init(seq_t *s)
 {
     s->mode = MODE_OFF;
@@ -84,9 +73,9 @@ void seq_init(seq_t *s)
     s->led_pos = 0;
 }
 
-static void update_mode(seq_t *s, uint8_t adc)
+static void update_mode(seq_t *s, uint8_t position)
 {
-    uint8_t raw = seq_decode_switch(adc);
+    uint8_t raw = position < MODE_COUNT ? position : (uint8_t)MODE_OFF;   /* invalid reads as OFF */
 
     if (raw != s->raw_mode) {
         s->raw_mode = raw;
@@ -199,9 +188,9 @@ static void update_led(seq_t *s)
     s->led_pos = (uint16_t)((s->led_pos + 1u) % T_LED_FRAME);
 }
 
-void seq_tick(seq_t *s, uint8_t adc, bool sense_low)
+void seq_tick(seq_t *s, uint8_t position, bool sense_low)
 {
-    update_mode(s, adc);
+    update_mode(s, position);
     update_manual(s, sense_low);
 
     bool was_on = s->relay;

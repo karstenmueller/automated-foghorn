@@ -7,7 +7,7 @@
  * Sound signals follow COLREGS Rule 32/35:
  *   short blast     ~1 s       -> 1 s
  *   prolonged blast 4..6 s     -> 5 s
- *   interval        <= 2 min   -> 110 s (margin for oscillator tolerance)
+ *   interval        <= 2 min   -> 110 s (margin below the limit)
  */
 #ifndef SEQUENCER_H
 #define SEQUENCER_H
@@ -57,7 +57,7 @@ typedef enum {
 typedef struct {
     /* debounced state */
     fog_mode_t   mode;
-    uint8_t  raw_mode;          /* last decoded switch position */
+    uint8_t  raw_mode;          /* last switch position read */
     uint16_t raw_stable;        /* ticks the raw position has been stable */
 
     /* signal cycle */
@@ -81,18 +81,15 @@ typedef struct {
     uint16_t led_pos;
 } seq_t;
 
-/* Map an 8-bit ADC reading of the resistor ladder to a switch position 0..5. */
-uint8_t seq_decode_switch(uint8_t adc);
-
 void seq_init(seq_t *s);
 
 /*
  * Advance one tick.
- *   adc        : 8-bit reading of the rotary switch ladder
+ *   position   : rotary switch position 0..5 (anything else reads as OFF)
  *   sense_low  : true when the relay coil low side (COIL-) is pulled to ground,
  *                i.e. the MOSFET or the manual button is energising the relay
  * Results are left in s->relay and s->led.
  */
-void seq_tick(seq_t *s, uint8_t adc, bool sense_low);
+void seq_tick(seq_t *s, uint8_t position, bool sense_low);
 
 #endif /* SEQUENCER_H */
