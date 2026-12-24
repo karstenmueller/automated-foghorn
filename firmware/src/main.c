@@ -20,7 +20,8 @@
  *   - relay output is driven low before anything else and on every reset
  *   - hardware watchdog (2 s) resets the MCU if the main loop stalls
  *   - sequencer limits one continuous blast to 8 s and detects a stuck button
- *     or a disconnected relay (sense low > 15 s -> relay blocked, LED flicker)
+ *     or a disconnected relay (sense low > 15 s -> LED flickers; automatic
+ *     signals continue, so a broken sense wire cannot silence the horn)
  *   - a short or an open between switch positions reads as OFF
  */
 #include "pico/stdlib.h"

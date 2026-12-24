@@ -173,6 +173,52 @@ static void test_fault_on_missing_coil(void)
     CHECK(!m.s.fault, "fault did not clear");
 }
 
+static void test_fault_keeps_signalling(void)
+{
+    /* broken sense wire or missing coil: LED flickers, but the automatic
+     * signal must keep running so a wiring fault never silences the horn */
+    sim_t m; sim_init(&m);
+    m.coil_connected = false;
+    sim_run(&m, MODE_POWER_WAY, 250L * TICKS_PER_S);
+    CHECK(m.s.fault, "fault not reported");
+    CHECK(m.n_on >= 2, "automatic signal stopped during fault: %d blasts", m.n_on);
+}
+
+/* count LED flashes and the longest dark gap in a window without blasts */
+static void led_stats(sim_t *m, fog_mode_t mode, long ticks, int *flashes, long *max_gap)
+{
+    bool prev = m->s.led;
+    long dark = 0;
+    *flashes = 0; *max_gap = 0;
+    for (long i = 0; i < ticks; i++) {
+        sim_run(m, mode, 1);
+        if (m->s.led && !prev) (*flashes)++;
+        dark = m->s.led ? 0 : dark + 1;
+        if (dark > *max_gap) *max_gap = dark;
+        prev = m->s.led;
+    }
+}
+
+static void test_led_codes(void)
+{
+    for (int mode = MODE_POWER_WAY; mode < MODE_COUNT; mode++) {
+        sim_t m; sim_init(&m);
+        sim_run(&m, (fog_mode_t)mode, 12 * TICKS_PER_S);           /* past the first pattern */
+        int flashes; long gap;
+        led_stats(&m, (fog_mode_t)mode, 50L * TICKS_PER_S, &flashes, &gap); /* 10 frames of 5 s */
+        CHECK(m.n_on <= (mode == MODE_ANCHOR ? 7 : 3), "mode %d: blasts inside LED window", mode);
+        if (mode != MODE_ANCHOR) {   /* anchor repeats every 55 s: window has no blast either way */
+            CHECK(flashes == 10 * mode, "mode %d: %d flashes in 50 s, expected %d", mode, flashes, 10 * mode);
+        }
+        CHECK(gap >= 25 * TICKS_PER_S / 10, "mode %d: pause between codes only %ld ticks", mode, gap);
+    }
+    sim_t m; sim_init(&m);
+    sim_run(&m, MODE_OFF, 2 * TICKS_PER_S);
+    int flashes; long gap;
+    led_stats(&m, MODE_OFF, 50L * TICKS_PER_S, &flashes, &gap);
+    CHECK(flashes == 10, "OFF heartbeat: %d flashes in 50 s", flashes);
+}
+
 static void test_max_on_limit(void)
 {
     /* every pattern segment is below the hard limit */
@@ -199,6 +245,8 @@ int main(void)
     test_manual_restarts_cycle();
     test_auto_blast_not_seen_as_manual();
     test_fault_on_missing_coil();
+    test_fault_keeps_signalling();
+    test_led_codes();
     test_max_on_limit();
     test_interval_with_clock_error();
 

@@ -37,7 +37,7 @@
 #define T_MAX_ON           (8u * TICKS_PER_S)      /* hard limit for one continuous blast */
 
 /* LED timing in ticks */
-#define T_LED_FRAME        (3u * TICKS_PER_S)      /* mode blink code repeats every 3 s */
+#define T_LED_FRAME        (5u * TICKS_PER_S)      /* mode blink code repeats every 5 s */
 #define T_LED_BLINK_ON     20u                     /* 200 ms */
 #define T_LED_BLINK_STEP   50u                     /* 500 ms per blink */
 #define T_LED_IDLE_FRAME   (5u * TICKS_PER_S)      /* mode 0: heartbeat every 5 s */

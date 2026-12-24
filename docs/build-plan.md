@@ -43,7 +43,7 @@ Why one GPIO per switch position: contact resistance in a damp boat cannot shift
 - The relay output is driven low first, at every reset.
 - Hardware watchdog, 2 s.
 - One continuous blast is limited to 8 s.
-- COIL− held at ground for more than 15 s (stuck button or missing relay): output blocked, LED flickers until it clears.
+- COIL− held at ground for more than 15 s (stuck button or missing relay): the LED flickers until COIL− is back to normal for 1 s. The automatic signals keep running, so a broken sense wire can never silence a working horn.
 
 ### Board
 
@@ -134,14 +134,14 @@ Cross-section for at most 5 % voltage drop (cable length = out and back):
 - **Build yourself:** `export PICO_SDK_PATH=…; cmake -B build && cmake --build build`.
 - **Tested:** sequencer on the host (all tests pass); firmware builds without warnings with Pico SDK 2.1.1. Not yet run on a Pico.
 
-LED codes: position n = n flashes every 3 s; position 0 = short heartbeat every 5 s; fast flicker = fault.
+LED codes: position n = n flashes every 5 s; position 0 = short heartbeat every 5 s; steady while the horn sounds; fast flicker = fault. Full table in the README, section [Status LED](../README.md#status-led).
 
 ## Commissioning checklist
 
 - [ ] Horn fuse pulled, box on 12 V: LED shows the heartbeat in position 0
 - [ ] Positions 1–5: LED code and relay click pattern correct
 - [ ] Blast lengths and intervals checked with a stopwatch
-- [ ] Relay unplugged: LED flickers after 15 s, output blocked
+- [ ] Relay unplugged: LED flickers after 15 s, automatic signals continue
 - [ ] Manual button held 20 s: same fault, clears after release
 - [ ] Horn fuse in: one full cycle in each position
 - [ ] Box switched off: manual button still sounds the horn
