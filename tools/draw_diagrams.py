@@ -86,7 +86,7 @@ link(19, 2, 24, "#d0021b")   # 5 V  -> VSYS
 link(13, 22, 25, "#111")     # GND  row 22 (LED-) -> GND bus
 
 # Left: sense and gate
-resistor(4, 18, 19, "R4", "22k");      label(X(4)-10, Y(18)-12, "R4 22k", "end", 12)
+resistor(4, 18, 19, "R4", "33k");      label(X(4)-10, Y(18)-12, "R4 33k", "end", 12)
 diode(5, 19, 18, "D4");                label(X(5)+10, Y(18)-12, "D4 3V3", size=12)
 resistor(7, 19, 23, "R3", "100k");     label(X(7)+10, Y(21)+4, "R3 100k", size=12)
 resistor(5, 20, 21, "R1", "100");      label(X(5)+10, Y(20)+18, "R1 100Ω", size=12)
@@ -153,7 +153,7 @@ items = [
     ("C2 330 nF", "rows 25–26"),
     ("C3 10 µF", "+ on row 24 (5 V)"),
     ("U1 78L05", "OUT 24, GND 25, IN 26, flat side right"),
-    ("R1 100 Ω · R2 100 k", "R3 100 k · R4 22 k · R5 330 Ω"),
+    ("R1 100 Ω · R2 100 k", "R3 100 k · R4 33 k · R5 330 Ω"),
     ("Links", "red = 5 V to VSYS, black = GND"),
 ]
 for i, (a, b) in enumerate(items):
