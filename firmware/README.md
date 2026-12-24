@@ -23,9 +23,9 @@ Pull the horn fuse while testing on the bench.
 | Pos | Mode | Signal |
 |---|---|---|
 | 0 | Off | – (manual button only) |
-| 1 | Power-driven, making way | 1 prolonged every 110 s |
-| 2 | Power-driven, stopped | 2 prolonged every 110 s |
-| 3 | Sailing (also NUC, RAM, fishing, towing) | 1 prolonged + 2 short every 110 s |
+| 1 | Under power, making way | 1 prolonged every 110 s |
+| 2 | Under power, no way | 2 prolonged every 110 s |
+| 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short every 110 s |
 | 4 | At anchor, warning | short–prolonged–short every 55 s |
 | 5 | Test | one short blast |
 

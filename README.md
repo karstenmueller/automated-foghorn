@@ -13,11 +13,13 @@ Practical Boat Owner, 15 January 2026.
 | Pos | Mode | Signal | Interval |
 |---|---|---|---|
 | 0 | Off | manual button only | – |
-| 1 | Power-driven, making way | 1 prolonged | 110 s |
-| 2 | Power-driven, stopped | 2 prolonged | 110 s |
-| 3 | Sailing (also NUC, RAM, fishing, towing) | 1 prolonged + 2 short | 110 s |
+| 1 | Under power, making way | 1 prolonged | 110 s |
+| 2 | Under power, no way | 2 prolonged | 110 s |
+| 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
 | 4 | At anchor, optional warning | short – prolonged – short | 55 s |
 | 5 | Test | 1 short, once | – |
+
+Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
 
 **Status:** firmware builds and its signal logic passes the host tests.
 Not yet run on real hardware.
@@ -39,9 +41,9 @@ Blink code per position (each code repeats every 5 s, at least 2.5 s dark in bet
 | Position | Mode | LED |
 |---|---|---|
 | 0 | Off | ▪ (short heartbeat) |
-| 1 | Power-driven, making way | ● |
-| 2 | Power-driven, stopped | ● ● |
-| 3 | Sailing | ● ● ● |
+| 1 | Under power, making way | ● |
+| 2 | Under power, no way | ● ● |
+| 3 | Under sail | ● ● ● |
 | 4 | At anchor | ● ● ● ● |
 | 5 | Test | ● ● ● ● ● |
 
