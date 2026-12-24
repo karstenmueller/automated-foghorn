@@ -34,12 +34,14 @@ If the manual button is pressed during a cycle, the controller skips that cycle�
 | 5 V supply | U1 78L05, C2 330 nF, C3 10 µF | 5 V to VSYS (pin 39), GND pin 38 |
 | Rotary switch | Lorlin CKF1049 (1 pole × 12, stop set to 5 positions) | positions 1–4 to GP2–GP5 (pins 4, 5, 6, 7), wiper to GND, position 0 unwired = OFF |
 | Relay driver | Q1 IRLZ34N, R1 100 Ω gate, R2 100 k gate–GND, D3 1N4007 across the relay coil | GP15 (pin 20) pulls COIL− to ground |
-| Coil sense | R3 100 k, R4 22 k, D4 zener 3.3 V | divider from COIL− to GP14 (pin 19); detects a stuck button or a missing relay |
+| Coil sense | R3 100 k, R4 33 k, D4 zener 3.3 V | divider from COIL− to GP14 (pin 19); detects a stuck button or a missing relay |
 | Status | 5 mm LED in IP67 holder, R5 330 Ω | GP16 (pin 21); on-board LED GP25 mirrors it |
 
 Why a linear regulator: the Pico draws about 25 mA, so the 78L05 drops roughly 0.25 W at 14.4 V. It is nearly indestructible and puts no switching noise near the VHF. USB and the 78L05 may be connected at the same time: the Pico feeds VBUS to VSYS through an on-board diode.
 
 Why one GPIO per switch position: contact resistance in a damp boat cannot shift a reading, as it could with a resistor ladder. A short or an open between positions reads as OFF.
+
+Why R4 is 33 k: the RP2040 reads a pin as high only from 2.0 V (datasheet, table 632). With 100 k / 33 k and ±5 % resistors, GP14 still sees 2.5 V on an 11 V battery, and the 3.3 V zener holds it below 3 V at 14.8 V charging. The earlier 22 k gave only 2.0 V at 12 V in the worst case, so a flat battery could look like a pressed button. The simulation in `tools/spice` checks these limits on every push.
 
 ### Safety functions
 

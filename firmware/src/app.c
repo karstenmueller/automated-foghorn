@@ -4,7 +4,7 @@
  * Pins (Pico board pin numbers in brackets):
  *   GP2..GP5  [4,5,6,7]    rotary switch positions 1..4 to GND
  *                          (internal pull-up, low = selected; position 0 unwired = OFF)
- *   GP14      [19]         coil sense: COIL- via 100k / 22k divider + 3.3 V zener
+ *   GP14      [19]         coil sense: COIL- via 100k / 33k divider + 3.3 V zener
  *                          (low = COIL- at ground = coil energised, by us or by the button)
  *   GP15      [20]         relay MOSFET gate (IRLZ34N), high = horn on
  *   GP16      [21]         panel LED via 330 ohm, high = on

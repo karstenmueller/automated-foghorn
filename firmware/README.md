@@ -35,7 +35,7 @@ Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-le
 | Pico pin | GPIO | Function |
 |---|---|---|
 | 4, 5, 6, 7 | GP2–GP5 | rotary switch positions 1–4 to GND (internal pull-ups); position 0 unwired = OFF |
-| 19 | GP14 | coil sense: COIL− via 100 k / 22 k divider, 3.3 V zener to GND; low = coil energised |
+| 19 | GP14 | coil sense: COIL− via 100 k / 33 k divider, 3.3 V zener to GND; low = coil energised |
 | 20 | GP15 | relay MOSFET gate (IRLZ34N low side, 100 Ω series, 100 k to GND) |
 | 21 | GP16 | panel LED via 330 Ω |
 | – | GP25 | on-board LED, mirrors the panel LED |
