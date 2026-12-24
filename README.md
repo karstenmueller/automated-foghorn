@@ -121,5 +121,6 @@ the version `<x.y.z>-dev.<commit>`; a local build without CI reports
 `0.0.0-dev`.
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the host tests
-with gcc and clang, the tests of the release script, the firmware build, and a
-check that the SVG drawings match `tools/draw_diagrams.py`.
+with gcc and clang, the tests of the release script and a check that the SVG
+drawings match `tools/draw_diagrams.py`. The firmware build (`Build foghorn.uf2`)
+runs on pull requests and on `main`, not on every push to `development`.
