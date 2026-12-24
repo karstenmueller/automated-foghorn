@@ -63,6 +63,7 @@ Notes:
 | [`hardware/drawings/`](hardware/drawings/) | stripboard layout and on-board wiring (SVG + PNG) |
 | [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 110 × 80 mm at 254 dpi |
 | [`tools/draw_diagrams.py`](tools/draw_diagrams.py) | regenerates the drawings |
+| [`tools/spice/`](tools/spice/), [`tools/emu/`](tools/emu/) | circuit simulation and firmware-on-emulator tests |
 | [`tools/release.py`](tools/release.py) | works out the next version and the release notes from the commit messages |
 
 ## Quick start
@@ -88,6 +89,15 @@ make -C firmware/test m32        # as 32-bit code, like the RP2040 (needs gcc-mu
 make -C firmware/test coverage   # fails below 90 % line coverage (needs gcovr)
 make -C firmware/test cppcheck   # static analysis
 ```
+
+Two more checks run in CI:
+
+* **Circuit simulation** ([`tools/spice`](tools/spice/)): ngspice checks the
+  voltages at the Pico's pins for low battery, charging voltage, a 40 V spike
+  and the relay's switch-off kick, with resistor tolerances.
+* **Firmware on an emulated Pico** ([`tools/emu`](tools/emu/)): the built
+  `foghorn.uf2` runs on rp2040js; the test drives the switch and the coil
+  sense input and measures the relay and LED timing.
 
 The tests cover the signal patterns and intervals, switch debouncing, the
 manual button, fault detection, the LED codes, switching to Off in the middle
