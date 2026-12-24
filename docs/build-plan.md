@@ -83,6 +83,7 @@ Build order: cut the strips (column L, rows 1–21) and check them with a meter,
 
 - **Enclosure:** Hammond 1555F2GY, polycarbonate, 120 × 90 × 61 mm, IP66, light grey, about 16 € at Bürklin. The lid has a recessed area for a label.
 - **Front panel overlay:** 110 × 80 mm, print file [hardware/front-panel/front-panel-110x80mm-254dpi.png](../hardware/front-panel/front-panel-110x80mm-254dpi.png) (1100 × 800 px at 254 dpi = 110 × 80 mm). It doubles as the drilling template: rotary switch Ø 10.2 mm, LED holder Ø 8 mm. Print 1:1 on weatherproof label film and laminate. \[UNSICHER: the size of the lid recess is not in the data I found; measure before printing\]
+- **Rotary switch orientation:** the scale reads like a clock, position 0 (Off) at 12 o’clock and positions 1–4 at 1–4 o’clock, which matches the switch’s 30° indexing. Lorlin specifies the spindle flat with the switch turned fully anticlockwise (its position 1, our position 0). Turn the switch fully anticlockwise, fit it in the lid so the spindle flat points to 12 o’clock, then fit the knob with its pointer straight up.
 - **Cable entry:** one M16 gland on the side of the base for +12 V, GND and COIL−. USB stays inside; open the lid to reprogram.
 
 ![Front panel overlay, 110 × 80 mm](images/front-panel.png)
@@ -174,6 +175,7 @@ LED codes: position n = n flashes every 5 s; position 0 = short heartbeat every 
 ## Commissioning checklist
 
 - [ ] Horn fuse pulled, box on 12 V: LED shows the heartbeat in position 0
+- [ ] Switch fully anticlockwise: pointer at 12 o’clock on 0 (Off); each click clockwise moves one hour on the scale
 - [ ] Positions 1–4: LED code and relay click pattern correct
 - [ ] Blast lengths and intervals checked with a stopwatch
 - [ ] Relay unplugged: LED flickers after 15 s, automatic signals continue
