@@ -1,0 +1,13 @@
+{
+  "name": "foghorn-emulator-test",
+  "private": true,
+  "description": "Runs the built foghorn.uf2 on an emulated RP2040 and checks the relay and LED timing",
+  "type": "module",
+  "scripts": {
+    "test": "node test-firmware.mjs ../../firmware/build/foghorn.uf2"
+  },
+  "dependencies": {
+    "rp2040js": "1.4.4",
+    "uf2": "2.0.0"
+  }
+}
