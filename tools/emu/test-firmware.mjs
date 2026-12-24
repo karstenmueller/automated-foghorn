@@ -15,7 +15,7 @@ import { ConsoleLogger, LogLevel, Simulator } from 'rp2040js';
 import { decodeBlock } from 'uf2';
 import { bootromB1 } from './bootrom.js';
 
-const PIN_POS_FIRST = 2, POS_INPUTS = 4, PIN_SENSE = 14, PIN_RELAY = 15, PIN_LED = 16;
+const PIN_POS_FIRST = 2, POS_INPUTS = 5, PIN_SENSE = 14, PIN_RELAY = 15, PIN_LED = 16;
 const CYCLE_NS = 1e9 / 125e6;
 const S = 1e9;
 
@@ -61,7 +61,7 @@ class Board {
       // contact closed = input pulled to ground
       this.mcu.gpio[PIN_POS_FIRST + i].setInputValue(pos !== i + 1);
     }
-    this.mcu.gpio[PIN_POS_FIRST + POS_INPUTS].setInputValue(true);   // GP6 unused
+    this.mcu.gpio[PIN_POS_FIRST + POS_INPUTS].setInputValue(true);   // GP7 unused
   }
 
   get relay() {
@@ -143,7 +143,7 @@ const fmt = (p) => p.map(([a, b]) => `${a.toFixed(2)}-${b.toFixed(2)}`).join(' '
 }
 
 // 3. Each position gives its pattern
-const patterns = { 1: [5], 2: [5, 5], 4: [1, 5, 1] };
+const patterns = { 1: [5], 2: [5, 5], 4: [1, 5, 1], 5: [5, 1, 1, 1] };
 for (const [pos, want] of Object.entries(patterns)) {
   const b = new Board(Number(pos));
   b.run(20);

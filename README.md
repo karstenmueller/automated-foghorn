@@ -17,10 +17,13 @@ Practical Boat Owner, 15 January 2026.
 | 2 | Under power, no way | 2 prolonged | 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
 | 4 | At anchor, optional warning | short – prolonged – short | 55 s |
+| 5 | Being towed (Rule 35(e)) | 1 prolonged + 3 short | 110 s |
 
 A new position starts its signal 1 s after the switch settles, so turning to a position also checks the whole chain from Pico to horn.
 
 Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
+
+Position 5 is for being towed in fog, for example after an engine failure. Rule 35(e) asks for the signal immediately after the towing vessel's, when practicable: turn to 5 right after hearing it, and the box sounds 1 s later and then every 110 s; turn away and back to re-time it.
 
 **Status:** firmware builds and its signal logic passes the host tests.
 Not yet run on real hardware.
@@ -35,7 +38,7 @@ When several states apply, the one with the highest priority wins.
 | 1 | Fault | fast flicker, 10 Hz | COIL− held at ground for more than 15 s: manual horn button stuck, relay coil not connected, or coil/sense wire broken. The automatic signals keep running. Clears by itself 1 s after COIL− is back to normal. |
 | 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast. |
 | 3 | Off reading while powered | one 50 ms flash every 5 s | Heartbeat: the switch is between two detents or has a fault; no automatic signals. At position 0 itself the box has no power and the LED is dark. |
-| 4 | Positions 1–4 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
+| 4 | Positions 1–5 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
 
 Blink code per position (each code repeats every 5 s, at least 2.5 s dark in between):
 
@@ -46,6 +49,7 @@ Blink code per position (each code repeats every 5 s, at least 2.5 s dark in bet
 | 2 | Under power, no way | ● ● |
 | 3 | Under sail | ● ● ● |
 | 4 | At anchor | ● ● ● ● |
+| 5 | Being towed | ● ● ● ● ● |
 
 Notes:
 
@@ -53,7 +57,7 @@ Notes:
 * At position 0 the switch's second pole cuts the supply: the controller draws no current and the LED is dark. The manual horn button still works, since it switches the relay directly.
 * Between two detents, or with a short between switch contacts, the controller reads Off and shows the heartbeat.
 * A press of the manual horn button is not shown on the LED. The controller notices it and skips the automatic signal of that cycle.
-* LED dark at positions 1–4: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
+* LED dark at positions 1–5: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
 
 ## Repository layout
 

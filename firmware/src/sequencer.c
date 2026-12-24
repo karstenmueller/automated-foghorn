@@ -12,6 +12,7 @@ static const uint16_t PAT_POWER_WAY[]     = { T_PROLONGED, 0 };
 static const uint16_t PAT_POWER_STOPPED[] = { T_PROLONGED, T_GAP_TWO_LONG, T_PROLONGED, 0 };
 static const uint16_t PAT_SAIL[]          = { T_PROLONGED, T_GAP, T_SHORT, T_GAP, T_SHORT, 0 };
 static const uint16_t PAT_ANCHOR[]        = { T_SHORT, T_GAP, T_PROLONGED, T_GAP, T_SHORT, 0 };
+static const uint16_t PAT_TOWED[]         = { T_PROLONGED, T_GAP, T_SHORT, T_GAP, T_SHORT, T_GAP, T_SHORT, 0 };
 
 static const uint16_t *pattern_for(fog_mode_t m)
 {
@@ -20,6 +21,7 @@ static const uint16_t *pattern_for(fog_mode_t m)
     case MODE_POWER_STOPPED: return PAT_POWER_STOPPED;
     case MODE_SAIL:          return PAT_SAIL;
     case MODE_ANCHOR:        return PAT_ANCHOR;
+    case MODE_TOWED:         return PAT_TOWED;
     default:                 return 0;
     }
 }

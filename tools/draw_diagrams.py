@@ -112,7 +112,7 @@ label(X(1)-62, Y(24)+12, "legs 0.2 in", "end", 11, "#3d4c5c")
 
 # J2 rotary switch, column A rows 4-9
 s.append(f"<rect x='{X(1)-13}' y='{Y(4)-14}' width='26' height='{5*P+28}' rx='3' fill='#2b6cb0' fill-opacity='0.25' stroke='#2b6cb0' stroke-width='2'/>")
-for r, t in zip(range(4, 10), ["P1", "P2", "P3", "P4", "COM", "free"]):
+for r, t in zip(range(4, 10), ["P1", "P2", "P3", "P4", "COM", "P5"]):
     lead(1, r); label(X(1)-62, Y(r)+4, t, "end", 12, "#2b6cb0", "bold")
 label(X(1)-62, Y(3)-4, "J2 → switch", "end", 12, "#2b6cb0", "bold")
 
