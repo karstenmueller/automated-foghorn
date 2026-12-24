@@ -42,6 +42,14 @@ static void test_switch_reading(void)
         set_switch_mask(1u << (pos - 1));
         CHECK(app_read_switch() == pos, "single input %d read as %d", pos, app_read_switch());
     }
+    CHECK(MODE_COUNT == POS_INPUTS + 1, "%d switch inputs for %d modes", POS_INPUTS, MODE_COUNT);
+    /* GP6, the old position 5, is not read: a wire left on it changes nothing */
+    set_switch_mask(0);
+    stub.level[PIN_POS_FIRST + POS_INPUTS] = false;
+    CHECK(app_read_switch() == 0, "GP6 low read as position %d", app_read_switch());
+    set_switch_mask(1u << 2);
+    CHECK(app_read_switch() == 3, "GP6 low disturbed position 3: %d", app_read_switch());
+    stub.level[PIN_POS_FIRST + POS_INPUTS] = true;
     /* every combination of two or more low inputs reads OFF */
     for (unsigned m = 0; m < (1u << POS_INPUTS); m++) {
         if (__builtin_popcount(m) >= 2) {
