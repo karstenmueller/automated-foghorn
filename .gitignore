@@ -1,0 +1,4 @@
+firmware/build/
+firmware/test/test_sequencer
+__pycache__/
+.DS_Store
