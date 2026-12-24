@@ -13,11 +13,13 @@ Estimated cost: about 100–105 € including the horn, about 50–55 € for th
 | Pos | Mode | Signal | Interval |
 | --- | --- | --- | --- |
 | 0 | Off | – (manual button only) | – |
-| 1 | Power-driven, making way | 1 prolonged | 110 s |
-| 2 | Power-driven, stopped | 2 prolonged, 2 s apart | 110 s |
-| 3 | Sailing (also NUC, RAM, fishing, towing) | 1 prolonged + 2 short | 110 s |
+| 1 | Under power, making way | 1 prolonged | 110 s |
+| 2 | Under power, no way | 2 prolonged, 2 s apart | 110 s |
+| 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
 | 4 | At anchor, optional warning | short – prolonged – short | 55 s |
 | 5 | Test | 1 short, once | – |
+
+Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
 
 Prolonged = 5 s (rule: 4–6 s), short = 1 s, interval below the 2-minute maximum with margin. A vessel under 12 m may instead give another efficient sound signal (Rule 35(i)); the box makes the full signals easy. At anchor the required signal is the bell; position 4 is the optional warning signal.
 
