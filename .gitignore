@@ -6,3 +6,4 @@ firmware/test/test_app
 *.gcno
 __pycache__/
 .DS_Store
+node_modules/

@@ -1,7 +1,9 @@
 # CI for the fog horn controller
 #
-#   development  push -> host tests, release-script tests, drawing check
-#   PR to main   the same plus the firmware build; merging is the release step
+#   development  push -> host tests, release-script tests, circuit simulation,
+#                drawing check
+#   PR to main   the same plus the firmware build and its run on an emulated
+#                Pico; merging is the release step
 #   main         push (merged PR) -> checks, then the next version is worked out
 #                from the Conventional Commits since the last tag v<x.y.z>
 #                (tools/release.py): BREAKING -> major, feat -> minor,
@@ -46,6 +48,7 @@ jobs:
         run: python3 tools/test_release.py
       - name: Work out the next version
         id: next
+        shell: bash   # pipefail, so tee does not hide a failure
         run: |
           python3 tools/release.py --notes release-notes.md --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -f release-notes.md ]; then cat release-notes.md >> "$GITHUB_STEP_SUMMARY"; else : > release-notes.md; fi
@@ -115,11 +118,28 @@ jobs:
           echo "Firmware version: $FOGHORN_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
           cmake --build firmware/build -j
           arm-none-eabi-size firmware/build/foghorn.elf | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run foghorn.uf2 on an emulated Pico (rp2040js)
+        working-directory: tools/emu
+        shell: bash   # pipefail, so tee does not hide a failure
+        run: |
+          npm ci --no-audit --no-fund
+          node test-firmware.mjs ../../firmware/build/foghorn.uf2 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: foghorn-uf2
           path: firmware/build/foghorn.uf2
           if-no-files-found: error
+
+  circuit:
+    name: Circuit simulation (ngspice)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install ngspice
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ngspice
+      - name: Check voltages and limits of the analog circuit
+        shell: bash   # pipefail, so tee does not hide a failure
+        run: python3 tools/spice/check_circuit.py | tee -a "$GITHUB_STEP_SUMMARY"
 
   drawings:
     name: Drawings match the script
@@ -136,7 +156,7 @@ jobs:
   release:
     name: Release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
-    needs: [version, host-tests, firmware, drawings]
+    needs: [version, host-tests, firmware, circuit, drawings]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
