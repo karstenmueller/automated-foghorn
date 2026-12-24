@@ -42,7 +42,10 @@
 <text x='612' y='195' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>86</text>
 <text x='748' y='135' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='end' fill='#1b2a3a' font-weight='bold'>87</text>
 <text x='690' y='252' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>85</text>
-<text x='680' y='88' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='#3d4c5c' font-weight='normal'>relay near the horn</text>
+<rect x='40' y='64' width='750' height='314' rx='12' fill='none' stroke='#7a8a9a' stroke-width='2' stroke-dasharray='10 7'/>
+<text x='56' y='88' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#3d4c5c' font-weight='bold'>Quarter berth – battery, fuses and relay K1 side by side</text>
+<text x='800' y='156' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>up the mast</text>
+<text x='598' y='396' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='bold'>Chart table</text>
 <path d='M930 110 L960 110 L1030 75 L1030 185 L960 150 L930 150 Z' fill='#f2f4f7' stroke='#1b2a3a' stroke-width='2'/>
 <text x='985' y='215' font-family='DejaVu Sans, Arial, sans-serif' font-size='15' text-anchor='middle' fill='#1b2a3a' font-weight='bold'>Horn</text>
 <text x='922' y='124' font-family='DejaVu Sans, Arial, sans-serif' font-size='16' text-anchor='end' fill='#d0021b' font-weight='bold'>+</text>
