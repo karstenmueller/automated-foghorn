@@ -1,4 +1,8 @@
 firmware/build/
 firmware/test/test_sequencer
+firmware/test/test_app
+*.uf2
+*.gcda
+*.gcno
 __pycache__/
 .DS_Store

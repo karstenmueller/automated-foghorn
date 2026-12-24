@@ -1,0 +1,117 @@
+# CI for the fog horn controller
+#
+#   development  push -> tests, firmware build, drawing check
+#   PR to main   same checks; merging is the release step
+#   main         push (merged PR) -> checks, then a GitHub release v<version>
+#                with foghorn.uf2, if that version has no release yet.
+#                The version is pico_set_program_version in firmware/CMakeLists.txt.
+
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PICO_SDK_VERSION: "2.1.1"
+
+jobs:
+  host-tests:
+    name: Host tests (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang gcc-multilib cppcheck gcovr
+      - name: Unit tests
+        run: make -C firmware/test test CC=${{ matrix.cc }}
+      - name: Sanitizers (ASan, UBSan)
+        run: make -C firmware/test sanitize CC=${{ matrix.cc }}
+      - name: 32-bit build, like the RP2040
+        if: matrix.cc == 'gcc'
+        run: make -C firmware/test m32
+      - name: Coverage (minimum 90 % of lines)
+        if: matrix.cc == 'gcc'
+        run: make -C firmware/test coverage COVERAGE_MIN=90
+      - name: Static analysis
+        if: matrix.cc == 'gcc'
+        run: make -C firmware/test cppcheck
+
+  firmware:
+    name: Firmware (Pico SDK)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out Pico SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: ${{ env.PICO_SDK_VERSION }}
+          path: pico-sdk
+      - name: Install ARM toolchain
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi cmake
+      - name: Build
+        env:
+          PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
+        run: |
+          cmake -S firmware -B firmware/build -DPICO_BOARD=pico
+          cmake --build firmware/build -j
+          arm-none-eabi-size firmware/build/foghorn.elf | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: foghorn-uf2
+          path: firmware/build/foghorn.uf2
+          if-no-files-found: error
+
+  drawings:
+    name: Drawings match the script
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install cairosvg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-cairosvg
+      - name: Regenerate and compare (SVG only; PNG differs between cairo versions)
+        run: |
+          python3 tools/draw_diagrams.py
+          git diff --exit-code -- 'hardware/drawings/*.svg'
+
+  release:
+    name: Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [host-tests, firmware, drawings]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: foghorn-uf2
+          path: dist
+      - name: Create release for a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*pico_set_program_version(foghorn "\([^"]*\)").*/\1/p' firmware/CMakeLists.txt)
+          test -n "$version" || { echo "no version in firmware/CMakeLists.txt"; exit 1; }
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag exists; bump pico_set_program_version to publish a new one." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh release create "$tag" dist/foghorn.uf2 --target "$GITHUB_SHA" --title "Fog horn controller $tag" --generate-notes
+          echo "Released $tag" | tee -a "$GITHUB_STEP_SUMMARY"
