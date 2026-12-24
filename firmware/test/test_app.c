@@ -29,7 +29,7 @@ static void test_init_order(void)
     for (int i = 0; i < POS_INPUTS; i++) {
         CHECK(!stub.is_out[PIN_POS_FIRST + i] && stub.pulled_up[PIN_POS_FIRST + i], "switch input %d not pulled-up input", i + 1);
     }
-    CHECK(!stub.is_out[PIN_SENSE] && !stub.pulled_up[PIN_SENSE], "sense input must have no pull");
+    CHECK(!stub.is_out[PIN_SENSE] && stub.pulled_up[PIN_SENSE], "sense input must be a pulled-up input");
     CHECK(stub.wdt_enabled == WDT_TIMEOUT_MS, "watchdog not enabled with %d ms", WDT_TIMEOUT_MS);
 }
 
@@ -87,12 +87,12 @@ static void test_stall_catch_up(void)
 static void test_outputs_follow_sequencer(void)
 {
     start();
-    stub.level[PIN_SENSE] = true;                 /* coil idle, COIL- high */
+    stub.level[PIN_SENSE] = false;                /* coil idle, COIL- high, Q2 pulls GP14 low */
     set_switch_mask(1u << 0);                     /* position 1: one prolonged blast */
     bool saw_on = false;
     for (int i = 0; i < 300; i++) {               /* 3 s: 1 s debounce, then the blast starts */
         app_run_once();
-        stub.level[PIN_SENSE] = !stub.level[PIN_RELAY];   /* relay energised pulls COIL- low */
+        stub.level[PIN_SENSE] = stub.level[PIN_RELAY];    /* relay energised: COIL- low, Q2 off, GP14 high */
         CHECK(stub.level[PIN_RELAY] == app_state()->relay, "relay pin differs from sequencer");
         CHECK(stub.level[PIN_LED] == app_state()->led && stub.level[PIN_LED_OB] == app_state()->led, "LED pins differ");
         if (stub.level[PIN_RELAY]) saw_on = true;
@@ -103,10 +103,24 @@ static void test_outputs_follow_sequencer(void)
     int off_after = -1;
     for (int i = 0; i < 300 && off_after < 0; i++) {
         app_run_once();
-        stub.level[PIN_SENSE] = !stub.level[PIN_RELAY];
+        stub.level[PIN_SENSE] = stub.level[PIN_RELAY];
         if (!stub.level[PIN_RELAY]) off_after = i;
     }
     CHECK(off_after >= 0 && off_after <= 101, "relay still on %d ticks after switching OFF", off_after);
+}
+
+static void test_sense_polarity(void)
+{
+    /* Q2 inverts: GP14 high means COIL- at ground (button held, relay
+       driven or coil missing); GP14 low means COIL- at battery voltage. */
+    start();
+    set_switch_mask(0);
+    stub.level[PIN_SENSE] = false;
+    for (int i = 0; i < 1600; i++) app_run_once();     /* 16 s, COIL- high */
+    CHECK(!app_state()->fault, "fault with COIL- high (GP14 low)");
+    stub.level[PIN_SENSE] = true;
+    for (int i = 0; i < 1600; i++) app_run_once();     /* 16 s, COIL- at ground */
+    CHECK(app_state()->fault, "no fault after 16 s with COIL- at ground (GP14 high)");
 }
 
 int main(void)
@@ -116,6 +130,7 @@ int main(void)
     test_tick_rate_and_watchdog();
     test_stall_catch_up();
     test_outputs_follow_sequencer();
+    test_sense_polarity();
     if (failures) {
         printf("%d check(s) failed\n", failures);
         return 1;
