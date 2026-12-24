@@ -32,7 +32,7 @@ If the manual button is pressed during a cycle, the controller skips that cycle�
 | --- | --- | --- |
 | Input protection | F1 1 A fast, R6 22 Ω 1 W, D1 1N4007, D2 P6KE18A, C1 470 µF/35 V | reverse polarity and load-dump spikes; R6 limits the inrush through the switch, C1 bridges the switch’s gap while turning |
 | 5 V supply | U1 78L05, C2 330 nF, C3 10 µF | 5 V to VSYS (pin 39), GND pin 38 |
-| Rotary switch | Lorlin CKF1050 (2 poles × 6, stop set to 5 positions) | pole A: positions 1–4 to GP2–GP5 (pins 4, 5, 6, 7), wiper to GND, position 0 unwired = OFF; pole B: +12 V from F1 to J1 +12 V in positions 1–4, so position 0 switches the box off completely |
+| Rotary switch | Lorlin CKF1030 (2 poles × 6 positions, stop included, solder tags, break before make) | pole A: positions 1–4 to GP2–GP5 (pins 4, 5, 6, 7), wiper to GND, position 0 unwired = OFF; pole B: +12 V from F1 to J1 +12 V in positions 1–4, so position 0 switches the box off completely |
 | Relay driver | Q1 IRLZ34N, R1 100 Ω gate, R2 100 k gate–GND, D3 1N4007 across the relay coil | GP15 (pin 20) pulls COIL− to ground |
 | Coil sense | Q2 BC547, R3 100 k base, R4 100 k base–emitter | COIL− high turns Q2 on, which pulls GP14 (pin 19, internal pull-up) low; GP14 high = COIL− at ground: detects a stuck button or a missing relay |
 | Status | 5 mm LED in IP67 holder, R5 330 Ω | GP16 (pin 21); on-board LED GP25 mirrors it |
@@ -84,8 +84,8 @@ Build order: cut the strips (column L, rows 1–21) and check them with a meter,
 ## Enclosure and front panel
 
 - **Enclosure:** Hammond 1555F2GY, polycarbonate, 120 × 90 × 61 mm, IP66, light grey, about 16 € at Bürklin. The lid has a recessed area for a label between the four cover screws. Hammond’s 1555F drawing does not dimension it; measured from the drawing it is about 87 × 83.7 mm (the drawing of the flanged-lid 1555FF gives 88.8 × 83.75 mm).
-- **Front panel overlay:** 86 × 82 mm, about 0.5 mm clear of the recess all round; print file [hardware/front-panel/front-panel-86x82mm-254dpi.png](../hardware/front-panel/front-panel-86x82mm-254dpi.png) (860 × 820 px at 254 dpi = 86 × 82 mm). It doubles as the drilling template, measured from the top-left corner: rotary switch Ø 10.2 mm at 15.0 mm across and 34.0 mm down, LED holder Ø 8 mm at 15.0 mm across and 67.9 mm down, directly below the switch. The legend starts at 40 % of the width, close to the golden-ratio split, and the rule above the status area sits at 62 % of the height below the title bar; each legend row sits at the height of its number. Three type sizes (4.0, 2.6 and 1.9 mm), set in B612, an open-source typeface designed for cockpit displays. Check the recess with a ruler, then print 1:1 on weatherproof label film and laminate.
-- **Rotary switch orientation:** the scale reads like a clock, position 0 (Off) at 12 o’clock and positions 1–4 at 1–4 o’clock, which matches the switch’s 30° indexing. Lorlin specifies the spindle flat with the switch turned fully anticlockwise (its position 1, our position 0). Turn the switch fully anticlockwise, fit it in the lid so the spindle flat points to 12 o’clock, then fit the knob with its pointer straight up.
+- **Front panel overlay:** 86 × 82 mm, about 0.5 mm clear of the recess all round; print file [hardware/front-panel/front-panel-86x82mm-254dpi.png](../hardware/front-panel/front-panel-86x82mm-254dpi.png) (860 × 820 px at 254 dpi = 86 × 82 mm). It doubles as the drilling template, measured from the top-left corner: rotary switch Ø 10.2 mm at 15.0 mm across and 34.0 mm down, locating hole Ø 3.2 mm for the switch’s anti-rotation tag at 15.0 mm across and 43.5 mm down (hidden under the knob), LED holder Ø 8 mm at 15.0 mm across and 67.9 mm down, directly below the switch. The legend starts at 40 % of the width, close to the golden-ratio split, and the rule above the status area sits at 62 % of the height below the title bar; each legend row sits at the height of its number. Three type sizes (4.0, 2.6 and 1.9 mm), set in B612, an open-source typeface designed for cockpit displays. Check the recess with a ruler, then print 1:1 on weatherproof label film and laminate.
+- **Rotary switch orientation:** the scale reads like a clock, position 0 (Off) at 12 o’clock and positions 1–4 at 1–4 o’clock, which matches the switch’s 30° indexing. Lorlin’s position 1 is the extreme anticlockwise one, our position 0. The metric spindle (6 mm, 50 mm long) has no flat, so the knob sets the pointer: turn the switch fully anticlockwise, then fit the knob pointing straight up. Cut the spindle to suit the knob. The anti-rotation tag goes into a Ø 3.2 mm hole 9.5 mm below the spindle. The switch has six detents; the sixth, at 5 o’clock, is wired to nothing and is also Off. Behind the panel the switch needs about 21 mm.
 - **Cable entry:** one M16 gland on the side of the base for +12 V, GND and COIL−. USB stays inside; open the lid to reprogram.
 
 ![Front panel overlay, 86 × 82 mm](images/front-panel.png)
@@ -98,7 +98,7 @@ Prices incl. VAT, without shipping.
 | --- | --- |
 | Raspberry Pi Pico H (with headers) | 5–7 € \[UNSICHER: not looked up\] |
 | Small parts: 78L05, diodes, capacitors, IRLZ34N, BC547, resistors, stripboard, screw terminals | about 6 € |
-| Rotary switch Lorlin CKF1050, 2 poles × 6 positions, IP65 | 5.69 € |
+| Rotary switch Lorlin CKF1030, 2 poles × 6 positions, solder tags, IP65 | 5.69 € |
 | Knob with pointer | about 3 € \[UNSICHER\] |
 | LED with IP67 holder | about 3 € \[UNSICHER\] |
 | Enclosure Hammond 1555F2GY | 16.15 € |
