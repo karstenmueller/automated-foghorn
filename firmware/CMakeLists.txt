@@ -7,7 +7,7 @@ project(foghorn C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
 
-add_executable(foghorn src/main.c src/sequencer.c)
+add_executable(foghorn src/main.c src/app.c src/sequencer.c)
 target_compile_options(foghorn PRIVATE -Wall -Wextra -Werror)
 target_link_libraries(foghorn pico_stdlib hardware_watchdog)
 pico_set_program_name(foghorn "Fog horn controller")
