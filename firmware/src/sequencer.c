@@ -12,7 +12,6 @@ static const uint16_t PAT_POWER_WAY[]     = { T_PROLONGED, 0 };
 static const uint16_t PAT_POWER_STOPPED[] = { T_PROLONGED, T_GAP_TWO_LONG, T_PROLONGED, 0 };
 static const uint16_t PAT_SAIL[]          = { T_PROLONGED, T_GAP, T_SHORT, T_GAP, T_SHORT, 0 };
 static const uint16_t PAT_ANCHOR[]        = { T_SHORT, T_GAP, T_PROLONGED, T_GAP, T_SHORT, 0 };
-static const uint16_t PAT_TEST[]          = { T_SHORT, 0 };
 
 static const uint16_t *pattern_for(fog_mode_t m)
 {
@@ -21,7 +20,6 @@ static const uint16_t *pattern_for(fog_mode_t m)
     case MODE_POWER_STOPPED: return PAT_POWER_STOPPED;
     case MODE_SAIL:          return PAT_SAIL;
     case MODE_ANCHOR:        return PAT_ANCHOR;
-    case MODE_TEST:          return PAT_TEST;
     default:                 return 0;
     }
 }
@@ -61,7 +59,6 @@ void seq_init(seq_t *s)
     s->raw_stable = 0;
     s->cycle_pos = 0;
     s->suppress = false;
-    s->test_done = false;
     s->relay = false;
     s->led = false;
     s->on_ticks = 0;
@@ -89,7 +86,6 @@ static void update_mode(seq_t *s, uint8_t position)
             s->mode = (fog_mode_t)raw;
             s->cycle_pos = 0;
             s->suppress = false;
-            s->test_done = false;
             s->led_pos = 0;
         }
     }
@@ -138,17 +134,8 @@ static bool wanted_relay(seq_t *s)
     uint16_t len = pattern_length(p);
     bool on = false;
 
-    if (s->mode == MODE_TEST) {
-        if (!s->test_done) {
-            on = pattern_on_at(p, s->cycle_pos);
-            if (s->cycle_pos + 1u >= len) {
-                s->test_done = true;
-            }
-        }
-    } else {
-        if (!s->suppress) {
-            on = pattern_on_at(p, s->cycle_pos);
-        }
+    if (!s->suppress) {
+        on = pattern_on_at(p, s->cycle_pos);
     }
 
     /* advance cycle position */
@@ -156,11 +143,8 @@ static bool wanted_relay(seq_t *s)
     if (s->cycle_pos >= len) {
         s->suppress = false;           /* manual-signal pause covers one pattern only */
     }
-    if (s->mode != MODE_TEST && s->cycle_pos >= period_for(s->mode)) {
+    if (s->cycle_pos >= period_for(s->mode)) {
         s->cycle_pos = 0;
-    }
-    if (s->mode == MODE_TEST && s->cycle_pos >= len) {
-        s->cycle_pos = len;            /* park */
     }
     return on;
 }

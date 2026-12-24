@@ -50,7 +50,6 @@ typedef enum {
     MODE_POWER_STOPPED,    /* under power, no way:          two prolonged      */
     MODE_SAIL,             /* under sail (also NUC, towing): prolonged + 2 short */
     MODE_ANCHOR,           /* at anchor, extra warning:     short-prolonged-short */
-    MODE_TEST,             /* one short blast when selected */
     MODE_COUNT
 } fog_mode_t;
 
@@ -63,7 +62,6 @@ typedef struct {
     /* signal cycle */
     uint16_t cycle_pos;         /* ticks since start of current cycle */
     bool     suppress;          /* manual signal given: stay silent for this cycle's pattern */
-    bool     test_done;         /* MODE_TEST fired once */
 
     /* outputs */
     bool     relay;             /* drive relay coil */

@@ -17,7 +17,8 @@ Practical Boat Owner, 15 January 2026.
 | 2 | Under power, no way | 2 prolonged | 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
 | 4 | At anchor, optional warning | short – prolonged – short | 55 s |
-| 5 | Test | 1 short, once | – |
+
+A new position starts its signal 1 s after the switch settles, so turning to a position also checks the whole chain from Pico to horn.
 
 Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
 
@@ -32,9 +33,9 @@ When several states apply, the one with the highest priority wins.
 | Priority | State | LED | Meaning |
 |---|---|---|---|
 | 1 | Fault | fast flicker, 10 Hz | COIL− held at ground for more than 15 s: manual horn button stuck, relay coil not connected, or coil/sense wire broken. The automatic signals keep running. Clears by itself 1 s after COIL− is back to normal. |
-| 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast (and the test blast). |
+| 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast. |
 | 3 | Position 0 (Off) | one 50 ms flash every 5 s | Heartbeat: powered and running, no automatic signals. |
-| 4 | Positions 1–5 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
+| 4 | Positions 1–4 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
 
 Blink code per position (each code repeats every 5 s, at least 2.5 s dark in between):
 
@@ -45,7 +46,6 @@ Blink code per position (each code repeats every 5 s, at least 2.5 s dark in bet
 | 2 | Under power, no way | ● ● |
 | 3 | Under sail | ● ● ● |
 | 4 | At anchor | ● ● ● ● |
-| 5 | Test | ● ● ● ● ● |
 
 Notes:
 

@@ -17,7 +17,8 @@ Estimated cost: about 100–105 € including the horn, about 50–55 € for th
 | 2 | Under power, no way | 2 prolonged, 2 s apart | 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
 | 4 | At anchor, optional warning | short – prolonged – short | 55 s |
-| 5 | Test | 1 short, once | – |
+
+A new position starts its signal 1 s after the switch settles, so turning to a position also checks the whole chain from Pico to horn.
 
 Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
 
@@ -31,7 +32,7 @@ If the manual button is pressed during a cycle, the controller skips that cycle�
 | --- | --- | --- |
 | Input protection | F1 1 A fast, D1 1N4007, D2 P6KE18A, C1 100 µF/35 V | reverse polarity and load-dump spikes |
 | 5 V supply | U1 78L05, C2 330 nF, C3 10 µF | 5 V to VSYS (pin 39), GND pin 38 |
-| Rotary switch | Lorlin CKF1049 (1 pole × 12, stop set to 6 positions) | positions 1–5 to GP2–GP6 (pins 4, 5, 6, 7, 9), wiper to GND, position 0 unwired = OFF |
+| Rotary switch | Lorlin CKF1049 (1 pole × 12, stop set to 5 positions) | positions 1–4 to GP2–GP5 (pins 4, 5, 6, 7), wiper to GND, position 0 unwired = OFF |
 | Relay driver | Q1 IRLZ34N, R1 100 Ω gate, R2 100 k gate–GND, D3 1N4007 across the relay coil | GP15 (pin 20) pulls COIL− to ground |
 | Coil sense | R3 100 k, R4 22 k, D4 zener 3.3 V | divider from COIL− to GP14 (pin 19); detects a stuck button or a missing relay |
 | Status | 5 mm LED in IP67 holder, R5 330 Ω | GP16 (pin 21); on-board LED GP25 mirrors it |
@@ -54,7 +55,7 @@ No custom PCB: everything fits on a piece of stripboard of about 50 × 70 mm. Th
 | Terminal | Pins | Goes to |
 | --- | --- | --- |
 | J1 (5.08 mm screw terminal) | +12 V, GND, COIL− | boat wiring through the M16 gland |
-| J2 (2.54 mm screw terminal, 6 pins) | COM, P1–P5 | rotary switch: wiper to COM (= GND), positions 1–5 to P1–P5, position 0 left free |
+| J2 (2.54 mm screw terminal, 6 pins) | COM, P1–P4, one free | rotary switch: wiper to COM (= GND), positions 1–4 to P1–P4, position 0 and the sixth terminal left free |
 | J3 (2.54 mm screw terminal, 2 pins) | LED+, LED− | status LED in the lid (R5 sits on the board) |
 
 On the board: D1, D2, C1 at J1; U1 with C2/C3 next to the Pico’s VSYS pin; Q1 with R1/R2 between GP15 and J1 COIL−; R3/R4/D4 between J1 COIL− and GP14. Keep the COIL− track short and away from the switch inputs.
@@ -75,7 +76,7 @@ Build order: cut the strips (column L, rows 1–21) and check them with a meter,
 | Pico GP15 (pin 20) | R1 → Q1 gate; R2 gate → GND |
 | Q1 drain | J1 COIL− |
 | J1 COIL− | R3 → GP14 (pin 19); R4 and D4 from GP14 to GND |
-| Pico GP2–GP6 (pins 4, 5, 6, 7, 9) | J2 P1–P5 |
+| Pico GP2–GP5 (pins 4, 5, 6, 7) | J2 P1–P4 (GP6 stays free; the firmware ignores it) |
 | Pico GP16 (pin 21) | R5 → J3 LED+; J3 LED− → GND |
 
 ## Enclosure and front panel
@@ -173,7 +174,7 @@ LED codes: position n = n flashes every 5 s; position 0 = short heartbeat every 
 ## Commissioning checklist
 
 - [ ] Horn fuse pulled, box on 12 V: LED shows the heartbeat in position 0
-- [ ] Positions 1–5: LED code and relay click pattern correct
+- [ ] Positions 1–4: LED code and relay click pattern correct
 - [ ] Blast lengths and intervals checked with a stopwatch
 - [ ] Relay unplugged: LED flickers after 15 s, automatic signals continue
 - [ ] Manual button held 20 s: same fault, clears after release

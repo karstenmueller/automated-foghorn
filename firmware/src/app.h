@@ -15,8 +15,8 @@
 #define PIN_SENSE       14
 #define PIN_LED         16
 #define PIN_LED_OB      25
-#define PIN_POS_FIRST   2      /* GP2..GP6 = switch positions 1..5 */
-#define POS_INPUTS      5
+#define PIN_POS_FIRST   2      /* GP2..GP5 = switch positions 1..4 */
+#define POS_INPUTS      4
 
 #define WDT_TIMEOUT_MS  2000
 #define MAX_CATCH_UP    10     /* ticks; after a longer stall, resync instead of bursting */

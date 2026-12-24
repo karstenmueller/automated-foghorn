@@ -2,7 +2,7 @@
  * app.c - board layer of the fog horn controller (Raspberry Pi Pico)
  *
  * Pins (Pico board pin numbers in brackets):
- *   GP2..GP6  [4,5,6,7,9]  rotary switch positions 1..5 to GND
+ *   GP2..GP5  [4,5,6,7]    rotary switch positions 1..4 to GND
  *                          (internal pull-up, low = selected; position 0 unwired = OFF)
  *   GP14      [19]         coil sense: COIL- via 100k / 22k divider + 3.3 V zener
  *                          (low = COIL- at ground = coil energised, by us or by the button)
