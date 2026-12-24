@@ -6,7 +6,7 @@ A small box at the chart table gives the COLREGS Rule 35 fog signals automatical
 
 Design goals: as simple, robust and cheap as possible, programmed over USB. No NMEA 2000, no engine sensing.
 
-Estimated cost: about 50–55 € without the horn.
+Estimated cost: about 100–105 € including the horn, about 50–55 € for the controller alone.
 
 ## Sound signals
 
@@ -86,7 +86,7 @@ Build order: cut the strips (column L, rows 1–21) and check them with a meter,
 
 ## Bill of materials and cost
 
-Prices incl. VAT, without shipping and without the horn.
+Prices incl. VAT, without shipping.
 
 | Item | Approx. price |
 | --- | --- |
@@ -100,9 +100,10 @@ Prices incl. VAT, without shipping and without the horn.
 | Relay K1 12 V / 40 A with socket | 6–8 € \[UNSICHER\] |
 | Fuse holder with fuse | about 3 € |
 | Label film, laminated | about 2 € |
-| **Total** | **about 50–55 €** |
+| Horn: ROCA marine signal horn 12 V, 110 dB at 1 m, IP68, 90 × 80 × 50 mm (SVB 53554, ROCA 460701) | 41.97 € excl. VAT, about 49.94 € incl. VAT |
+| **Total** | **about 100–105 €** |
 
-The gap to the PBO original (£30 per the article) comes mostly from the sealed enclosure and the sealed switch. A plain junction box and an open switch save about 15 €, at the cost of moisture resistance.
+Without the horn the controller costs about 50–55 €. The gap to the PBO original (£30 per the article) comes mostly from the sealed enclosure and the sealed switch. A plain junction box and an open switch save about 15 €, at the cost of moisture resistance.
 
 ## Wiring on board
 
@@ -111,6 +112,8 @@ The gap to the PBO original (£30 per the article) comes mostly from the sealed 
 - **Relay coil:** K1 pin 86 → +12 V after the horn fuse; K1 pin 85 → box J1 COIL−.
 - **Manual button:** from K1 pin 85 to ground, in parallel with the box. It now switches only the relay coil, so a small cable is enough, and it works with the box off or failed. If the button today switches the horn current directly, rewire it this way.
 - **Box supply:** J1 +12 V from its own 1 A fuse, J1 GND to the ground bus. Control wiring: 3 × 0.75 mm² is enough.
+
+**Horn:** ROCA marine signal horn 12 V (SVB 53554), screw-mounted with 40 mm hole spacing, IP68, polarity-free according to the SVB Q&A. SVB lists neither the current draw nor the frequency. Measure the current on the bench (one blast with a clamp meter or the multimeter’s 10 A range) and choose the horn fuse at about 1.5 × that value; size the horn cable from the table below. \[UNSICHER: compact horns of this size typically draw a few amperes; not confirmed for this model\]
 
 ![Wiring on board](images/wiring.png)
 
