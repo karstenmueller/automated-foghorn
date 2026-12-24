@@ -1,0 +1,63 @@
+# Fog horn controller – Raspberry Pi Pico
+
+Automatic COLREGS Rule 35 fog signals for a small yacht. Based on Nick Tyler,
+"DIY automated fog horn for £30", Practical Boat Owner, 15 January 2026
+(https://www.pbo.co.uk/practical-projects/diy-automated-fog-horn-for-30-101300):
+a rotary switch selects the signal, a relay drives the existing horn, and the
+manual horn button stays wired in parallel.
+
+**Status:** sequencer host-tested, firmware builds with Pico SDK 2.1.1.
+Not yet run on a Pico.
+
+## Flashing (no tools needed)
+
+1. Hold the BOOTSEL button on the Pico and plug in USB.
+2. The Pico appears as drive `RPI-RP2`.
+3. Copy `foghorn.uf2` onto it. The Pico restarts and runs the controller.
+
+Pull the horn fuse while testing on the bench.
+
+## Modes
+
+| Pos | Mode | Signal |
+|---|---|---|
+| 0 | Off | – (manual button only) |
+| 1 | Power-driven, making way | 1 prolonged every 110 s |
+| 2 | Power-driven, stopped | 2 prolonged every 110 s |
+| 3 | Sailing (also NUC, RAM, fishing, towing) | 1 prolonged + 2 short every 110 s |
+| 4 | At anchor, warning | short–prolonged–short every 55 s |
+| 5 | Test | one short blast |
+
+Prolonged = 5 s, short = 1 s. LED: flashes n times every 3 s for position n,
+heartbeat in position 0, fast flicker = fault.
+
+## Pins
+
+| Pico pin | GPIO | Function |
+|---|---|---|
+| 4, 5, 6, 7, 9 | GP2–GP6 | rotary switch positions 1–5 to GND (internal pull-ups); position 0 unwired = OFF |
+| 19 | GP14 | coil sense: COIL− via 100 k / 22 k divider, 3.3 V zener to GND; low = coil energised |
+| 20 | GP15 | relay MOSFET gate (IRLZ34N low side, 100 Ω series, 100 k to GND) |
+| 21 | GP16 | panel LED via 330 Ω |
+| – | GP25 | on-board LED, mirrors the panel LED |
+| 39 | VSYS | +5 V from 78L05 |
+| 38 | GND | ground |
+
+## Safety
+
+* Relay output is driven low first, at every reset.
+* Hardware watchdog, 2 s.
+* One continuous blast is limited to 8 s.
+* COIL− held at ground for more than 15 s (stuck button or relay missing)
+  blocks the output and the LED flickers until it clears.
+* A short or an open between switch positions reads as OFF.
+
+## Build from source
+
+```
+export PICO_SDK_PATH=/path/to/pico-sdk   # tested with 2.1.1
+cmake -B build && cmake --build build    # -> build/foghorn.uf2
+make -C test                             # host unit tests of the sequencer
+```
+
+`src/sequencer.c` is hardware independent; `src/main.c` holds only the Pico I/O.
