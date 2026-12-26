@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Build plan: automated fog horn controller (Raspberry Pi Pico)
 
 ## Overview
@@ -192,3 +193,7 @@ LED codes: position n = n flashes every 5 s; position 0 = dark, the box has no p
 
 - Nick Tyler: [“DIY automated fog horn for £30”](https://www.pbo.co.uk/practical-projects/diy-automated-fog-horn-for-30-101300). Practical Boat Owner, 15 January 2026.
 - [COLREGS Part D, Rules 32–35 (UK SI 1989/1798)](https://www.legislation.gov.uk/uksi/1989/1798/schedule/1)
+
+## Licence
+
+Open source: firmware and tools under GPL-3.0-or-later, the hardware design under CERN-OHL-S-2.0, this build plan and the other documentation under CC BY-SA 4.0. Anyone may build, change and sell it, as long as what they pass on stays under the same licence with its source. Details: LICENSE.md in the repository.
