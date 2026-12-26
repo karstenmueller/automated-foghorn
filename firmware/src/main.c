@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * main.c - automatic fog horn controller, Raspberry Pi Pico (RP2040)
  *

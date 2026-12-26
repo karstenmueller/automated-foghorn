@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
 #!/usr/bin/env node
 // Run the built foghorn.uf2 on an emulated RP2040 (rp2040js) and check what
 // the real firmware does at its pins: relay output GP15, LED GP16, switch

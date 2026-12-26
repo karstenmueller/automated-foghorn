@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Minimal stand-in for the Pico SDK, for host tests of app.c only. */
 #ifndef STUB_PICO_STDLIB_H
 #define STUB_PICO_STDLIB_H

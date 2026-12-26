@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Draw the stripboard layout and the on-board wiring diagram as SVG + PNG.
 
 Usage: python3 tools/draw_diagrams.py   (needs: pip install cairosvg)

@@ -32,3 +32,5 @@ lies between the four cover screws. Hammond's 1555F drawing does not
 dimension it; measured from that drawing it is about 87 × 83.7 mm (the
 flanged-lid 1555FF drawing gives 88.8 × 83.75 mm). The 86 × 82 mm overlay
 leaves about 0.5 mm all round. Check the recess with a ruler before printing.
+
+Licence: CERN-OHL-S-2.0, see [LICENSE.md](../../LICENSE.md).

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Tests for tools/release.py against throw-away Git repositories."""
 
 import os

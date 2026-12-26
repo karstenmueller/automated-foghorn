@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Check the controller's analog circuit with ngspice.
 
 Each case builds a small netlist from the values in the build plan, runs

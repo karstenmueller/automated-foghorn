@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Fog horn controller - Raspberry Pi Pico (RP2040) firmware
 #   export PICO_SDK_PATH=/path/to/pico-sdk
 #   cmake -B build && cmake --build build      -> build/foghorn.uf2

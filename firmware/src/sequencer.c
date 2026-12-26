@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * sequencer.c - fog signal sequencer (hardware independent)
  * See sequencer.h for timing constants and the meaning of each mode.

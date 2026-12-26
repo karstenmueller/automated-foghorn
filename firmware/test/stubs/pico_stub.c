@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Fake GPIO, clock and watchdog for host tests of app.c */
 #include <string.h>
 #include "pico/stdlib.h"
