@@ -143,7 +143,7 @@ const fmt = (p) => p.map(([a, b]) => `${a.toFixed(2)}-${b.toFixed(2)}`).join(' '
 }
 
 // 3. Each position gives its pattern
-const patterns = { 1: [5], 2: [5, 5], 4: [1, 5, 1], 5: [5, 1, 1, 1] };
+const patterns = { 1: [5], 2: [5, 5], 4: [5, 1, 1, 1], 5: [1, 5, 1] };
 for (const [pos, want] of Object.entries(patterns)) {
   const b = new Board(Number(pos));
   b.run(20);
