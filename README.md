@@ -97,15 +97,21 @@ make -C firmware/test coverage   # fails below 90 % line coverage (needs gcovr)
 make -C firmware/test cppcheck   # static analysis
 ```
 
-Two more checks run in CI:
+Three more checks run in CI:
 
 * **Circuit simulation** ([`tools/spice`](tools/spice/)): ngspice checks the
-  voltages at the Pico's pins for low battery, charging voltage, a 40 V spike,
-  the relay's switch-off kick and the unpowered Pico at Off, with resistor
-  tolerances, and the supply while the switch turns and when it switches on.
+  voltages at the Pico's pins for low battery, charging voltage, a spike, a
+  load dump, reversed supply, the relay's switch-off kick, a missing relay and
+  power lost in the middle of a blast, with resistor tolerances, and the
+  supply while the switch turns and when it switches on. `--ablate` removes
+  each part in turn and requires a case to fail, so the board carries no part
+  it does not need.
 * **Firmware on an emulated Pico** ([`tools/emu`](tools/emu/)): the built
   `foghorn.uf2` runs on rp2040js; the test drives the switch and the coil
   sense input and measures the relay and LED timing.
+* **Workflow audit** ([zizmor](https://docs.zizmor.sh/)): checks the GitHub
+  Actions workflows for template injection, stored credentials, too wide
+  permissions, impostor commits and actions with known vulnerabilities.
 
 The tests cover the signal patterns and intervals, switch debouncing, the
 manual button, fault detection, the LED codes, switching to Off in the middle
@@ -123,6 +129,10 @@ which the outputs are set up at start.
   that version, tags the commit `v<x.y.z>` and publishes a GitHub release with
   release notes grouped by commit type. The version lives only in the tag;
   nothing is committed back to `main`.
+* Dependabot proposes updates for the pinned GitHub Actions and the
+  emulator's npm packages every Monday, as pull requests into `development`
+  (commit types `ci` and `build`, so they never trigger a release). It offers
+  a version only after it has been public for a week.
 * CI then fast-forwards `development` to `main`, so the next pull request
   starts from the release. If `development` already has new commits, CI warns
   and `main` has to be merged into `development` by hand.

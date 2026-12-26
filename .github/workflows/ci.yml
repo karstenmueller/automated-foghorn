@@ -3,7 +3,7 @@
 # CI for the fog horn controller
 #
 #   development  push -> host tests, release-script tests, circuit simulation,
-#                drawing check
+#                drawing check, workflow audit (zizmor)
 #   PR to main   the same plus the firmware build and its run on an emulated
 #                Pico; merging is the release step
 #   main         push (merged PR) -> checks, then the next version is worked out
@@ -22,11 +22,11 @@ on:
   push:
     branches: [main, development]
   pull_request:
-    branches: [main]
+    branches: [main, development] # development: Dependabot pull requests
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: read # check out the code; jobs that write ask for more
 
 # bash -eo pipefail for every run step, so a failing command in a pipe fails the job
 defaults:
@@ -52,6 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0 # full history and tags
       - name: Test the release script
         run: python3 tools/test_release.py
@@ -85,12 +86,18 @@ jobs:
         cc: [gcc, clang]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq clang gcc-multilib cppcheck gcovr
       - name: Unit tests
-        run: make -C firmware/test test CC=${{ matrix.cc }}
+        env:
+          CC: ${{ matrix.cc }}
+        run: make -C firmware/test test CC="$CC"
       - name: Sanitizers (ASan, UBSan)
-        run: make -C firmware/test sanitize CC=${{ matrix.cc }}
+        env:
+          CC: ${{ matrix.cc }}
+        run: make -C firmware/test sanitize CC="$CC"
       - name: 32-bit build, like the RP2040
         if: matrix.cc == 'gcc'
         run: make -C firmware/test m32
@@ -109,9 +116,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check out Pico SDK
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           repository: raspberrypi/pico-sdk
           ref: ${{ env.PICO_SDK_VERSION }}
           path: pico-sdk
@@ -142,6 +152,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install ngspice
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ngspice
       - name: Check voltages and limits of the analog circuit
@@ -156,6 +168,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install cairosvg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-cairosvg
       - name: Regenerate and compare (SVG only; PNG differs between cairo versions)
@@ -163,13 +177,28 @@ jobs:
           python3 tools/draw_diagrams.py
           git diff --exit-code -- 'hardware/drawings/*.svg'
 
+  zizmor:
+    name: Workflow security (zizmor)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Audit the workflows
+        # online audits too: impostor commits, known-vulnerable actions,
+        # SHA pins that do not match their version comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIZMOR_VERSION: 1.33.1
+        run: pipx run "zizmor==$ZIZMOR_VERSION" --format plain .github/ | tee -a "$GITHUB_STEP_SUMMARY"
+
   release:
     name: Release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
-    needs: [version, host-tests, firmware, circuit, drawings]
+    needs: [version, host-tests, firmware, circuit, drawings, zizmor]
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: write # create the tag and the GitHub release
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -203,19 +232,25 @@ jobs:
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
-    needs: [host-tests, firmware, circuit, drawings, release]
+    needs: [host-tests, firmware, circuit, drawings, zizmor, release]
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: write # push to development
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Fast-forward development to main
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch origin development
           if git merge-base --is-ancestor origin/development "$GITHUB_SHA"; then
-            git push origin "$GITHUB_SHA:refs/heads/development"
+            # the token is handed to this one push only, not stored in .git/config
+            auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+              push origin "$GITHUB_SHA:refs/heads/development"
             echo "development fast-forwarded to ${GITHUB_SHA::7}" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::development has commits that are not on main; merge main into development by hand"
