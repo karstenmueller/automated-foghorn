@@ -16,16 +16,16 @@ Estimated cost: about 100–105 € including the horn, about 50–55 € for th
 | 1 | Under power, making way | 1 prolonged | 110 s |
 | 2 | Under power, no way | 2 prolonged, 2 s apart | 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
-| 4 | At anchor, optional warning | short – prolonged – short | 55 s |
-| 5 | Being towed (Rule 35(e)) | 1 prolonged + 3 short | 110 s |
+| 4 | Being towed (Rule 35(e)) | 1 prolonged + 3 short | 110 s |
+| 5 | At anchor, optional warning | short – prolonged – short | 55 s |
 
 A new position starts its signal 1 s after the switch settles, so turning to a position also checks the whole chain from Pico to horn.
 
 Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
 
-Position 5 is for being towed in fog, for example after an engine failure. Rule 35(e) asks for the signal immediately after the towing vessel’s, when practicable: turn to 5 right after hearing it; the box sounds 1 s later and then every 110 s. Turn away and back to re-time it.
+The positions follow the order of Rule 35: underway first (a, b, c, e), at anchor last (g). Position 4 is for being towed in fog, for example after an engine failure. Rule 35(e) asks for the signal immediately after the towing vessel’s, when practicable: turn to 4 right after hearing it; the box sounds 1 s later and then every 110 s. Turn away and back to re-time it.
 
-Prolonged = 5 s (rule: 4–6 s), short = 1 s, interval below the 2-minute maximum with margin. A vessel under 12 m may instead give another efficient sound signal (Rule 35(i)); the box makes the full signals easy. At anchor the required signal is the bell; position 4 is the optional warning signal.
+Prolonged = 5 s (rule: 4–6 s), short = 1 s, interval below the 2-minute maximum with margin. A vessel under 12 m may instead give another efficient sound signal (Rule 35(i)); the box makes the full signals easy. At anchor the required signal is the bell; position 5 is the optional warning signal.
 
 If the manual button is pressed during a cycle, the controller skips that cycle’s automatic signal, so the two never overlap.
 

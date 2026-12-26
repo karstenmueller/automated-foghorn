@@ -49,8 +49,8 @@ typedef enum {
     MODE_POWER_WAY,        /* under power, making way:      one prolonged      */
     MODE_POWER_STOPPED,    /* under power, no way:          two prolonged      */
     MODE_SAIL,             /* under sail (also NUC, towing): prolonged + 2 short */
-    MODE_ANCHOR,           /* at anchor, extra warning:     short-prolonged-short */
     MODE_TOWED,            /* being towed, Rule 35(e):      prolonged + 3 short */
+    MODE_ANCHOR,           /* at anchor, extra warning:     short-prolonged-short */
     MODE_COUNT
 } fog_mode_t;
 

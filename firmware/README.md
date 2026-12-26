@@ -26,8 +26,8 @@ Pull the horn fuse while testing on the bench.
 | 1 | Under power, making way | 1 prolonged every 110 s |
 | 2 | Under power, no way | 2 prolonged every 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short every 110 s |
-| 4 | At anchor, warning | short–prolonged–short every 55 s |
-| 5 | Being towed, Rule 35(e) | 1 prolonged + 3 short every 110 s |
+| 4 | Being towed, Rule 35(e) | 1 prolonged + 3 short every 110 s |
+| 5 | At anchor, warning | short–prolonged–short every 55 s |
 
 Prolonged = 5 s, short = 1 s. LED codes: see [Status LED](../README.md#status-led).
 
