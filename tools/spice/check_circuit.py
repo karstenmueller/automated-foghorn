@@ -9,6 +9,10 @@ of the parts (RP2040 datasheet, table 629 and 632; 78L05; IRLZ34N; BC547).
 
     tools/spice/check_circuit.py            run all cases, exit 1 on a failure
     tools/spice/check_circuit.py -v         also print each netlist
+    tools/spice/check_circuit.py --ablate   remove each part in turn; every part
+                                            must make at least one case fail
+    tools/spice/check_circuit.py --margins  search how far the worst-case
+                                            assumptions can move before a case fails
 
 Parts that ngspice has no vendor model for are modelled simply; the
 models and their assumptions are listed in tools/spice/README.md.
@@ -24,11 +28,10 @@ import tempfile
 from dataclasses import dataclass, field
 
 # ---- circuit values (keep in step with docs/build-plan.md) -------------------
-R1 = 100        # gate series resistor
-R2 = 100e3      # gate pull-down
+R2 = 100e3      # gate pull-down (GP15 drives the gate directly)
 R3 = 100e3      # Q2 base resistor from COIL-
-R4 = 100e3      # Q2 base-emitter resistor
-R6 = 22.0       # inrush limiter between the power switch and D1
+R4 = 47e3       # Q2 base-emitter resistor
+R6 = 68.0       # inrush and load-dump limiter between the power switch and D1
 C1 = 470e-6     # input reservoir, also bridges the switch's break-before-make gap
 R_PU = (50e3, 80e3)   # RP2040 pull-up range (strongest, weakest)
 TOL = 0.05      # resistor tolerance used for the worst cases
@@ -39,6 +42,10 @@ I_REG_Q = 0.0038    # 78L05 quiescent current
 VSYS_MIN = 1.8      # Pico VSYS minimum (on-board buck-boost)
 SWITCH_GAP = 30e-3  # assumed contact gap while turning from one position to the next
 GPIO_HIGH = 3.3
+V_DUMP = 35.0       # ISO 16750-2 test B (suppressed alternator), 12 V system
+I_D3_LEAK = 5e-6    # 1N4007 maximum reverse current, 25 degC at the rated 1000 V
+C_GS = 730e-12      # IRLZ34N gate-source (Ciss 880 pF less Crss)
+C_GD = 150e-12      # IRLZ34N Crss, highest value found (Philips datasheet maximum)
 
 # ---- limits -----------------------------------------------------------------
 IOVDD = 3.3
@@ -48,6 +55,8 @@ VPIN_MAX = IOVDD + 0.5      # RP2040 table 629, absolute maximum
 VPIN_MIN = -0.5
 REG_VIN_MAX = 30.0          # 78L05 absolute maximum input
 REG_P_MAX = 0.6             # 78L05 TO-92 at 25 degC, derated to keep margin
+R6_PULSE_MAX = 7.0          # Vishay PR01 (1 W), single pulse of 0.4 s, read from the datasheet chart
+D2_P_MAX = 5.0              # P6KE18A steady-state rating (TL 75 degC); the pulse lasts 0.4 s
 FLYBACK_MAX = 1.5           # COIL- may rise this far above +12 V at switch-off
 
 MODELS = """
@@ -92,9 +101,8 @@ Vbat bat 0 {vbat}
 Rcoil bat cmid {R_COIL}
 Lcoil cmid coil {L_COIL}
 D3 coil bat D1N4007
-* Q1 low side, gate from GP15 through R1, R2 to ground
-Vgp15 gpo 0 {gate}
-R1 gpo gate {R1}
+* Q1 low side, gate driven by GP15, R2 to ground
+Vgp15 gate 0 {gate}
 R2 gate 0 {R2}
 M1 coil gate 0 0 NIRLZ
 """
@@ -217,6 +225,107 @@ Bq vd 0 I={I_REG_Q}+{I_PICO}*(v(vd)>7)
         ".tran 10u 50m uic",
         [("min_isw", ">=", -1.0)]))
 
+
+    # 5e. reverse polarity on J1: D1 blocks, no current flows and the regulator
+    # input never goes negative
+    rev = f"""
+Vin src 0 DC -14.8
+Rsrc src sw 0.05
+R6 sw in {R6}
+D1 in vd D1N4007
+D2 0 vd DTVS18
+C1 vd 0 {C1}
+* 78L05 and Pico as a resistive load at the normal operating point
+Rload vd 0 {10.3 / (I_PICO + I_REG_Q):g}
+"""
+    out.append(Case(
+        "Supply reversed: D1 blocks, regulator input stays at 0 V",
+        rev,
+        ".op",
+        [("abs_iin", "<=", 1e-3), ("v(vd)", ">=", -0.3)]))
+
+    # 5f. relay unplugged: only D3's reverse current reaches COIL-. R4 must keep
+    # Q2 off so the fault is still seen.
+    out.append(Case(
+        f"Relay not connected, {I_D3_LEAK * 1e6:g} uA leakage through D3: GP14 reads high",
+        f"""
+Vbat bat 0 DC 14.8
+D3 coil bat D1N4007
+Ileak bat coil DC {{ileak}}
+M1 coil gate 0 0 NIRLZ
+Vg gate 0 0
+""" + SENSE,
+        ".op",
+        [("v(gp14)", ">=", VIH_MIN + 0.2)],
+        {"r3": R3 * lo, "r4": R4 * lo, "rpu": R_PU[1], "ileak": I_D3_LEAK}))
+
+    # 5g. switch at Off, Pico unpowered (GP15 open): the horn button is pressed
+    # and released. COIL- jumps to the battery and couples through Q1's
+    # gate-drain capacitance into the gate; R2 must drain it, or Q1 stays half on.
+    out.append(Case(
+        "Off, Pico unpowered: horn button released, Q1 stays off",
+        f"""
+Vbat bat 0 DC 14.8
+Rcoil bat cmid {R_COIL}
+Lcoil cmid coil {L_COIL}
+D3 coil bat D1N4007
+* cockpit horn button pulls COIL- to ground from 5 ms to 105 ms
+Sbtn coil 0 bctl 0 SWMOD
+.model SWMOD SW(VT=0.5 VH=0.1 RON=0.05 ROFF=1e9)
+Vbctl bctl 0 PWL(0 0 5m 0 5.01m 1 105m 1 105.01m 0 400m 0)
+M1 coil gate 0 0 NIRLZ
+Cgs gate 0 {C_GS}
+Cgd coil gate {C_GD}
+* GP15 unpowered, taken as open; gate leakage 10 Gohm
+R2 gate 0 {R2}
+Rgl gate 0 1e10
+""",
+        ".tran 10u 400m",
+        [("gate_late", "<=", 0.5), ("coil_late", ">=", 14.0)]))
+
+    # 5h. the switch goes to Off in the middle of a blast: the Pico loses power
+    # while GP15 is high and its pad goes open. R2 must discharge the gate, or
+    # Q1 keeps the horn sounding with nothing left to stop it.
+    out.append(Case(
+        "Power lost during a blast: R2 turns Q1 off, horn stops",
+        f"""
+Vbat bat 0 DC 14.8
+Rcoil bat cmid {R_COIL}
+Lcoil cmid coil {L_COIL}
+D3 coil bat D1N4007
+* GP15 drives 3.3 V, then the unpowered pad lets go at 10 ms
+Vgp15 gp 0 DC {GPIO_HIGH}
+Spad gp gate pctl 0 SWMOD
+.model SWMOD SW(VT=0.5 VH=0.1 RON=100 ROFF=1e10)
+Vpctl pctl 0 PWL(0 1 10m 1 10.01m 0 400m 0)
+M1 coil gate 0 0 NIRLZ
+Cgs gate 0 {C_GS}
+Cgd coil gate {C_GD}
+R2 gate 0 {R2}
+Rgl gate 0 1e10
+""",
+        ".tran 10u 400m",
+        [("gate_late", "<=", 0.5), ("coil_late", ">=", 14.0)]))
+
+    # 5i. load dump with the battery switched off while the engine charges
+    # (ISO 16750-2 test B, suppressed alternator: 35 V for 400 ms, Ri 0.5 ohm).
+    # D2 must hold the regulator input below its absolute maximum.
+    dump = f"""
+Vin src 0 PWL(0 14.4 10m 14.4 15m {V_DUMP:g} 415m {V_DUMP:g} 420m 14.4 600m 14.4)
+Rsrc src sw 0.5
+R6 sw in {R6}
+D1 in vd D1N4007
+D2 0 vd DTVS18
+C1 vd 0 {C1}
+Rload vd 0 {10.3 / (I_PICO + I_REG_Q):g}
+.save all @d2[id]
+"""
+    out.append(Case(
+        f"Load dump {V_DUMP:g} V for 400 ms: regulator input, R6 and D2 within limits",
+        dump,
+        ".tran 100u 600m",
+        [("max_vd", "<=", REG_VIN_MAX), ("avg_p_r6", "<=", R6_PULSE_MAX), ("max_p_d2", "<=", D2_P_MAX)]))
+
     # 6. regulator dissipation at the highest normal input
     p_reg = (14.8 - 0.7 - 5.0) * I_PICO
     out.append(Case(
@@ -234,6 +343,11 @@ MEAS = {
     "max_vd": "meas tran max_vd MAX v(vd)",
     "min_v5": "meas tran min_v5 MIN v(v5) from=10m",
     "min_isw": "meas tran min_isw MIN i(vin)",
+    "gate_late": "meas tran gate_late FIND v(gate) AT=380m",
+    "coil_late": "meas tran coil_late FIND v(coil) AT=380m",
+    "avg_p_r6": "let p_r6 = (v(sw)-v(in))*(v(sw)-v(in))/" + f"{R6:g}" + "\nmeas tran avg_p_r6 AVG p_r6 from=15m to=415m",
+    "max_p_d2": "let p_d2 = abs(v(vd)*@d2[id])\nmeas tran max_p_d2 MAX p_d2",
+    "abs_iin": "let abs_iin = abs(i(vin))\nprint abs_iin",
 }
 
 
@@ -249,6 +363,32 @@ def netlist(case: Case) -> str:
             lines.append(f"print {meas}")
     lines += [".endc", case.analysis if case.analysis.startswith(".tran") else "", ".end"]
     return "\n".join(lines) + "\n"
+
+
+# Parts that the ablation test removes, and how: "open" deletes the part,
+# "short" replaces it by a wire. Each must make at least one case fail.
+ABLATE = {
+    "R2": "open",   # gate pull-down
+    "R3": "open",   # Q2 base resistor
+    "R4": "open",   # Q2 base-emitter resistor
+    "R6": "short",  # inrush limiter
+    "D1": "short",  # reverse-polarity diode
+    "D2": "open",   # TVS
+    "D3": "open",   # flyback diode
+    "C1": "open",   # reservoir
+}
+
+
+def ablate(body: str, part: str, how: str) -> str:
+    out = []
+    for line in body.splitlines():
+        tok = line.split()
+        if tok and tok[0] == part:
+            if how == "short":
+                out.append(f"R{part}short {tok[1]} {tok[2]} 1m")
+            continue
+        out.append(line)
+    return "\n".join(out)
 
 
 def run(case: Case, verbose: bool) -> list[tuple[str, float]]:
@@ -270,10 +410,86 @@ def run(case: Case, verbose: bool) -> list[tuple[str, float]]:
     return values
 
 
+def passes(case: Case, verbose: bool = False) -> tuple[bool, str]:
+    """Run one case; a simulation that breaks down counts as a failure."""
+    try:
+        values = run(case, verbose)
+    except (RuntimeError, subprocess.TimeoutExpired) as exc:
+        return False, f"simulation failed ({str(exc).splitlines()[0]})"
+    ok_all, parts = True, []
+    for (meas, op, limit), (_, val) in zip(case.checks, values):
+        ok = val >= limit if op == ">=" else val <= limit
+        ok_all &= ok
+        parts.append(f"{meas} = {val:.3g} ({op} {limit:g}{'' if ok else ' FAILED'})")
+    return ok_all, ", ".join(parts)
+
+
+def run_ablation(verbose: bool) -> int:
+    """Every part must be needed: without it, at least one case fails."""
+    useless = 0
+    base = cases()
+    for part, how in ABLATE.items():
+        broken = []
+        for case in base:
+            if not any(l.split()[:1] == [part] for l in case.body.splitlines()):
+                continue
+            mod = Case(case.name, ablate(case.body, part, how), case.analysis, case.checks, case.params)
+            ok, detail = passes(mod, verbose)
+            if not ok:
+                broken.append(f"{case.name}: {detail}")
+        word = "shorted" if how == "short" else "removed"
+        if broken:
+            print(f"needed  {part} ({word}) fails {len(broken)} case(s):")
+            for b in broken:
+                print(f"          - {b}")
+        else:
+            print(f"UNUSED  {part} ({word}) fails no case")
+            useless += 1
+    print(f"{useless} part(s) not needed by any case" if useless else "every part is needed")
+    return 1 if useless else 0
+
+
+def search(name_part: str, attr: str, lo: float, hi: float, steps: int = 14) -> float:
+    """Largest value of module setting `attr` in [lo, hi] for which the case passes."""
+    g = globals()
+    saved = g[attr]
+    try:
+        def ok(v: float) -> bool:
+            g[attr] = v
+            case = next(c for c in cases() if name_part in c.name)
+            return passes(case)[0]
+        if not ok(lo):
+            return float("nan")
+        if ok(hi):
+            return hi
+        for _ in range(steps):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        return lo
+    finally:
+        g[attr] = saved
+
+
+def run_margins() -> int:
+    gap = search("Supply pole open", "SWITCH_GAP", SWITCH_GAP, 2.0)
+    print(f"switch gap C1 bridges at 11 V: {gap * 1e3:.0f} ms (assumed {SWITCH_GAP * 1e3:.0f} ms)")
+    leak = search("leakage through D3", "I_D3_LEAK", I_D3_LEAK, 1e-3)
+    print(f"D3 leakage that still reads as relay missing: {leak * 1e6:.1f} uA (assumed {I_D3_LEAK * 1e6:g} uA)")
+    dump = search("Load dump", "V_DUMP", V_DUMP, 120.0)
+    print(f"highest 400 ms load dump within the part limits: {dump:.0f} V (ISO 16750-2 test B: {V_DUMP:g} V)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("--ablate", action="store_true", help="remove each part in turn")
+    ap.add_argument("--margins", action="store_true", help="search the margins of the assumptions")
     args = ap.parse_args()
+    if args.ablate:
+        return run_ablation(args.verbose)
+    if args.margins:
+        return run_margins()
     failed = 0
     for case in cases():
         values = run(case, args.verbose)

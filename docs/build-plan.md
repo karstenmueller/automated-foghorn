@@ -34,11 +34,11 @@ If the manual button is pressed during a cycle, the controller skips that cycle�
 
 | Block | Parts | Function |
 | --- | --- | --- |
-| Input protection | F1 1 A fast, R6 22 Ω 1 W, D1 1N4007, D2 P6KE18A, C1 470 µF/35 V | reverse polarity and load-dump spikes; R6 limits the inrush through the switch, C1 bridges the switch’s gap while turning |
-| 5 V supply | U1 78L05, C2 330 nF, C3 10 µF | 5 V to VSYS (pin 39), GND pin 38 |
+| Input protection | F1 1 A fast, R6 68 Ω 1 W, D1 1N4007, D2 P6KE18A, C1 470 µF/35 V | reverse polarity and load-dump spikes; R6 limits the inrush through the switch and the load-dump current through D2, C1 bridges the switch’s gap while turning |
+| 5 V supply | U1 78L05, no capacitors of its own: C1 sits at its input, the Pico has 47 µF on VSYS | 5 V to VSYS (pin 39), GND pin 38 |
 | Rotary switch | Lorlin CKF1030 (2 poles × 6 positions, stop included, solder tags, break before make) | pole A: positions 1–5 to GP2–GP6 (pins 4, 5, 6, 7, 9), wiper to GND, position 0 unwired = OFF; pole B: +12 V from F1 to J1 +12 V in positions 1–5, so position 0 switches the box off completely |
-| Relay driver | Q1 IRLZ34N, R1 100 Ω gate, R2 100 k gate–GND, D3 1N4007 across the relay coil | GP15 (pin 20) pulls COIL− to ground |
-| Coil sense | Q2 BC547, R3 100 k base, R4 100 k base–emitter | COIL− high turns Q2 on, which pulls GP14 (pin 19, internal pull-up) low; GP14 high = COIL− at ground: detects a stuck button or a missing relay |
+| Relay driver | Q1 IRLZ34N, gate straight from GP15, R2 100 k gate–GND, D3 1N4007 across the relay coil | GP15 (pin 20) pulls COIL− to ground |
+| Coil sense | Q2 BC547, R3 100 k base, R4 47 k base–emitter | COIL− high turns Q2 on, which pulls GP14 (pin 19, internal pull-up) low; GP14 high = COIL− at ground: detects a stuck button or a missing relay |
 | Status | 5 mm LED in IP67 holder, R5 330 Ω | GP16 (pin 21); on-board LED GP25 mirrors it |
 
 Why a linear regulator: the Pico draws about 25 mA, so the 78L05 drops roughly 0.25 W at 14.4 V. It is nearly indestructible and puts no switching noise near the VHF. USB and the 78L05 may be connected at the same time: the Pico feeds VBUS to VSYS through an on-board diode. With the switch at Off the box draws nothing; switched on it draws about 29 mA (Pico plus the 78L05’s own 3.8 mA).
@@ -46,6 +46,8 @@ Why a linear regulator: the Pico draws about 25 mA, so the 78L05 drops roughly 0
 Why one GPIO per switch position: contact resistance in a damp boat cannot shift a reading, as it could with a resistor ladder. A short or an open between positions reads as OFF.
 
 Why a transistor for the coil sense: at position 0 the Pico has no power, but the relay coil still holds COIL− at battery voltage. A plain divider would then push current into the unpowered GP14 pin, above the RP2040’s absolute maximum of IOVDD + 0.5 V (datasheet, table 629). Q2 only ever pulls GP14 to ground, so nothing drives the pin while the Pico is off. It also needs only about 1.3 V on COIL− to switch, far below any battery voltage. The simulation in `tools/spice` checks these limits on every push.
+
+Why so few parts: the simulation removes each part in turn and checks that at least one case then fails. R1 (gate resistor), C2 and C3 (regulator capacitors) failed none and were dropped. The 78L05 needs an input capacitor only when it sits far from the supply filter, and C1 is next to it; its output capacitor only improves transient response, and the Pico already has 47 µF on VSYS. GP15 switches the relay about once a second, so a gate resistor has nothing to damp. Each remaining part has a job the simulation proves: R2 turns Q1 off if the Pico loses power during a blast, R4 keeps a missing relay detectable despite D3’s leakage, D2 holds the 78L05 below 30 V in a load dump (battery switched off while the engine charges), and R6 at 68 Ω keeps that load dump within a 1 W resistor’s pulse rating.
 
 ### Safety functions
 
@@ -64,13 +66,13 @@ No custom PCB: everything fits on a piece of stripboard of about 50 × 70 mm. Th
 | J2 (2.54 mm screw terminal, 6 pins) | COM, P1–P5 | rotary switch: wiper to COM (= GND), positions 1–5 to P1–P5, position 0 left free |
 | J3 (2.54 mm screw terminal, 2 pins) | LED+, LED− | status LED in the lid (R5 sits on the board) |
 
-On the board: R6, D1, D2, C1 at J1; U1 with C2/C3 next to the Pico’s VSYS pin; Q1 with R1/R2 between GP15 and J1 COIL−; Q2 with R3/R4 between J1 COIL− and GP14. Keep the COIL− track short and away from the switch inputs. Switch pole B is wired in the incoming +12 V, between the cable from F1 and J1 +12 V, and does not touch the board.
+On the board: R6, D1, D2, C1 at J1; U1 next to the Pico’s VSYS pin; Q1 with R2 between GP15 and J1 COIL−; Q2 with R3/R4 between J1 COIL− and GP14. Keep the COIL− track short and away from the switch inputs. Switch pole B is wired in the incoming +12 V, between the cable from F1 and J1 +12 V, and does not touch the board.
 
 ![Stripboard layout](images/stripboard.png)
 
 Vector version: [hardware/drawings/stripboard.svg](../hardware/drawings/stripboard.svg)
 
-Build order: cut the strips (column L, rows 1–21) and check them with a meter, then fit the three wire links, then the low parts (resistors, diodes), then the headers, terminals, U1, capacitors and Q1. Before plugging in the Pico, apply 12 V to J1 and measure 5 V between rows 24 and 25.
+Build order: cut the strips (column L, rows 1–21) and check them with a meter, then fit the four wire links, then the low parts (resistors, diodes), then the headers, terminals, U1, C1 and Q1. Before plugging in the Pico, apply 12 V to J1 and measure 5 V between rows 24 and 25.
 
 ### Internal wiring list
 
@@ -79,7 +81,7 @@ Build order: cut the strips (column L, rows 1–21) and check them with a meter,
 | J1 +12 V | R6 → D1 anode; D1 cathode → D2, C1, U1 input. J1 +12 V comes from switch pole B (positions 1–5 bridged); the pole’s wiper takes +12 V from F1 |
 | U1 output | Pico VSYS (pin 39) |
 | J1 GND | Pico GND (pin 38), U1 GND, Q1 source, R2, Q2 emitter, R4, J2 COM |
-| Pico GP15 (pin 20) | R1 → Q1 gate; R2 gate → GND |
+| Pico GP15 (pin 20) | Q1 gate (wire link); R2 gate → GND |
 | Q1 drain | J1 COIL− |
 | J1 COIL− | R3 → Q2 base; R4 from Q2 base to GND; Q2 collector → GP14 (pin 19) |
 | Pico GP2–GP6 (pins 4, 5, 6, 7, 9) | J2 P1–P4 (GP6 stays free; the firmware ignores it) |

@@ -828,7 +828,7 @@
 <circle cx='320' cy='630' r='5' fill='#555'/>
 <line x1='320' y1='600' x2='320' y2='630' stroke='#555' stroke-width='2'/>
 <rect x='314' y='608.0' width='12' height='14' rx='5' fill='#d9c08a' stroke='#8a6d2f'/>
-<text x='294' y='544' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#1b2a3a' font-weight='normal'>R4 100k</text>
+<text x='294' y='544' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#1b2a3a' font-weight='normal'>R4 47k</text>
 <circle cx='350' cy='600' r='5' fill='#555'/>
 <circle cx='350' cy='780' r='5' fill='#555'/>
 <line x1='350' y1='600' x2='350' y2='780' stroke='#555' stroke-width='2'/>
@@ -844,11 +844,9 @@
 <text x='260' y='629' font-family='DejaVu Sans, Arial, sans-serif' font-size='10' text-anchor='middle' fill='white' font-weight='bold'>Q2</text>
 <text x='108' y='604' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end' fill='#1b2a3a' font-weight='bold'>Q2 BC547</text>
 <text x='108' y='634' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='end' fill='#3d4c5c' font-weight='normal'>C 19 · B 17 · E 18</text>
+<line x1='290' y1='690' x2='290' y2='720' stroke='#888' stroke-width='5' stroke-linecap='round' stroke-opacity='0.85'/>
 <circle cx='290' cy='690' r='5' fill='#555'/>
 <circle cx='290' cy='720' r='5' fill='#555'/>
-<line x1='290' y1='690' x2='290' y2='720' stroke='#555' stroke-width='2'/>
-<rect x='284' y='698.0' width='12' height='14' rx='5' fill='#d9c08a' stroke='#8a6d2f'/>
-<text x='300' y='708' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#1b2a3a' font-weight='normal'>R1 100Ω</text>
 <circle cx='320' cy='720' r='5' fill='#555'/>
 <circle cx='320' cy='840' r='5' fill='#555'/>
 <line x1='320' y1='720' x2='320' y2='840' stroke='#555' stroke-width='2'/>
@@ -898,10 +896,6 @@
 <text x='614' y='844' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='end' fill='#1b2a3a' font-weight='normal'>GND</text>
 <text x='614' y='874' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='end' fill='#1b2a3a' font-weight='normal'>IN</text>
 <text x='590' y='905' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='#1b2a3a' font-weight='bold'>U1</text>
-<circle cx='680' cy='810' r='5' fill='#555'/>
-<circle cx='680' cy='840' r='5' fill='#555'/>
-<circle cx='680' cy='825.0' r='11' fill='#1f4e8c' fill-opacity='0.8'/>
-<text x='680' y='829.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='white' font-weight='bold'>+</text>
 <circle cx='710' cy='870' r='5' fill='#555'/>
 <circle cx='710' cy='900' r='5' fill='#555'/>
 <line x1='710' y1='870' x2='710' y2='900' stroke='#555' stroke-width='2'/>
@@ -916,14 +910,11 @@
 <circle cx='770' cy='870' r='5' fill='#555'/>
 <circle cx='770' cy='855.0' r='13' fill='#1f4e8c' fill-opacity='0.8'/>
 <text x='770' y='860.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='middle' fill='white' font-weight='bold'>+</text>
-<circle cx='800' cy='840' r='5' fill='#555'/>
-<circle cx='800' cy='870' r='5' fill='#555'/>
-<rect x='793' y='843' width='14' height='24' rx='5' fill='#e0a030'/>
 <circle cx='740' cy='900' r='5' fill='#555'/>
 <circle cx='830' cy='900' r='5' fill='#555'/>
 <line x1='740' y1='900' x2='830' y2='900' stroke='#555' stroke-width='2'/>
 <rect x='750' y='894' width='70' height='12' rx='5' fill='#d9c08a' stroke='#8a6d2f'/>
-<text x='785.0' y='922' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='#1b2a3a' font-weight='normal'>R6 22Ω 1 W</text>
+<text x='785.0' y='922' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='#1b2a3a' font-weight='normal'>R6 68Ω 1 W</text>
 <rect x='846' y='764' width='44' height='152' rx='3' fill='#2b6cb0' fill-opacity='0.25' stroke='#2b6cb0' stroke-width='2'/>
 <circle cx='860' cy='780' r='5' fill='#555'/>
 <text x='896' y='784' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#2b6cb0' font-weight='bold'>COIL−</text>
@@ -942,18 +933,14 @@
 <text x='800' y='1000' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>row 26 → 25, band on 26</text>
 <text x='50' y='1026' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>C1 470 µF/35 V</text>
 <text x='240' y='1026' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>+ on row 26</text>
-<text x='610' y='1026' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>C2 330 nF</text>
-<text x='800' y='1026' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>rows 25–26</text>
-<text x='50' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>C3 10 µF</text>
-<text x='240' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>+ on row 24 (5 V)</text>
-<text x='610' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>U1 78L05</text>
-<text x='800' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>OUT 24, GND 25, IN 26, flat side right</text>
-<text x='50' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>R1 100 Ω · R2 100 k</text>
-<text x='240' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>R3 100 k · R4 100 k · R5 330 Ω</text>
-<text x='610' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>R6 22 Ω 1 W</text>
-<text x='800' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>row 27, T to W, across the cut at V</text>
-<text x='50' y='1104' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>Q2 BC547</text>
-<text x='240' y='1104' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>C row 19, B row 17, E row 18, legs formed</text>
-<text x='610' y='1104' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>Links</text>
-<text x='800' y='1104' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>red = 5 V to VSYS, black = GND</text>
+<text x='610' y='1026' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>U1 78L05</text>
+<text x='800' y='1026' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>OUT 24, GND 25, IN 26, flat side right</text>
+<text x='50' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>R2 100 k · R3 100 k</text>
+<text x='240' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>R4 47 k · R5 330 Ω</text>
+<text x='610' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>R6 68 Ω 1 W</text>
+<text x='800' y='1052' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>row 27, T to W, across the cut at V</text>
+<text x='50' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>Q2 BC547</text>
+<text x='240' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>C row 19, B row 17, E row 18, legs formed</text>
+<text x='610' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='start' fill='#1b2a3a' font-weight='bold'>Links</text>
+<text x='800' y='1078' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>red 5 V → VSYS · black GND · grey GP15 → G</text>
 </svg>

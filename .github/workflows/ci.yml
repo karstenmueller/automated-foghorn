@@ -144,6 +144,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ngspice
       - name: Check voltages and limits of the analog circuit
         run: python3 tools/spice/check_circuit.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check that every part is needed
+        run: python3 tools/spice/check_circuit.py --ablate | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Report the margins of the assumptions
+        run: python3 tools/spice/check_circuit.py --margins | tee -a "$GITHUB_STEP_SUMMARY"
 
   drawings:
     name: Drawings match the script
