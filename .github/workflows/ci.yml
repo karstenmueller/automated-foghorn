@@ -184,13 +184,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # the action pins zizmor and checks its wheel by hash; Dependabot
+      # updates both by updating the action
       - name: Audit the workflows
-        # online audits too: impostor commits, known-vulnerable actions,
-        # SHA pins that do not match their version comment
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ZIZMOR_VERSION: 1.33.1
-        run: pipx run "zizmor==$ZIZMOR_VERSION" --format plain .github/ | tee -a "$GITHUB_STEP_SUMMARY"
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false # fail the job on findings instead
+          annotations: true
+          online-audits: true
 
   release:
     name: Release
