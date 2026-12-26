@@ -123,6 +123,9 @@ which the outputs are set up at start.
   that version, tags the commit `v<x.y.z>` and publishes a GitHub release with
   release notes grouped by commit type. The version lives only in the tag;
   nothing is committed back to `main`.
+* CI then fast-forwards `development` to `main`, so the next pull request
+  starts from the release. If `development` already has new commits, CI warns
+  and `main` has to be merged into `development` by hand.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 They decide the version step:

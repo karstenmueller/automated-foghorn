@@ -13,6 +13,8 @@
 #                CI builds foghorn.uf2 with that version, tags it and publishes
 #                a GitHub release with grouped release notes. No commit is
 #                pushed back to main; the version lives only in the tag.
+#                Finally development is fast-forwarded to main, so it carries
+#                the merge commit and the tag.
 
 name: CI
 
@@ -193,3 +195,29 @@ jobs:
             --title "Fog horn controller $tag" \
             --notes-file notes/release-notes.md
           echo "Released $tag" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  sync-development:
+    name: Bring development up to main
+    # after every merge into main, released or not; skipped if a check or the
+    # release failed
+    if: >-
+      always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    needs: [host-tests, firmware, circuit, drawings, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fast-forward development to main
+        run: |
+          git fetch origin development
+          if git merge-base --is-ancestor origin/development "$GITHUB_SHA"; then
+            git push origin "$GITHUB_SHA:refs/heads/development"
+            echo "development fast-forwarded to ${GITHUB_SHA::7}" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::development has commits that are not on main; merge main into development by hand"
+            echo "development has new commits; merge main into it by hand" >> "$GITHUB_STEP_SUMMARY"
+          fi
