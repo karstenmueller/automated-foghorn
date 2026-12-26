@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * sequencer.h - fog signal sequencer (hardware independent)
  *
@@ -7,7 +9,7 @@
  * Sound signals follow COLREGS Rule 32/35:
  *   short blast     ~1 s       -> 1 s
  *   prolonged blast 4..6 s     -> 5 s
- *   interval        <= 2 min   -> 110 s (margin for oscillator tolerance)
+ *   interval        <= 2 min   -> 110 s (margin below the limit)
  */
 #ifndef SEQUENCER_H
 #define SEQUENCER_H
@@ -46,24 +48,23 @@
 
 typedef enum {
     MODE_OFF = 0,          /* manual only */
-    MODE_POWER_WAY,        /* power-driven, making way:     one prolonged      */
-    MODE_POWER_STOPPED,    /* power-driven, stopped:        two prolonged      */
-    MODE_SAIL,             /* sailing (also NUC, RAM, ...): prolonged + 2 short */
+    MODE_POWER_WAY,        /* under power, making way:      one prolonged      */
+    MODE_POWER_STOPPED,    /* under power, no way:          two prolonged      */
+    MODE_SAIL,             /* under sail (also NUC, towing): prolonged + 2 short */
+    MODE_TOWED,            /* being towed, Rule 35(e):      prolonged + 3 short */
     MODE_ANCHOR,           /* at anchor, extra warning:     short-prolonged-short */
-    MODE_TEST,             /* one short blast when selected */
     MODE_COUNT
 } fog_mode_t;
 
 typedef struct {
     /* debounced state */
     fog_mode_t   mode;
-    uint8_t  raw_mode;          /* last decoded switch position */
+    uint8_t  raw_mode;          /* last switch position read */
     uint16_t raw_stable;        /* ticks the raw position has been stable */
 
     /* signal cycle */
     uint16_t cycle_pos;         /* ticks since start of current cycle */
     bool     suppress;          /* manual signal given: stay silent for this cycle's pattern */
-    bool     test_done;         /* MODE_TEST fired once */
 
     /* outputs */
     bool     relay;             /* drive relay coil */
@@ -81,18 +82,15 @@ typedef struct {
     uint16_t led_pos;
 } seq_t;
 
-/* Map an 8-bit ADC reading of the resistor ladder to a switch position 0..5. */
-uint8_t seq_decode_switch(uint8_t adc);
-
 void seq_init(seq_t *s);
 
 /*
  * Advance one tick.
- *   adc        : 8-bit reading of the rotary switch ladder
+ *   position   : rotary switch position 0..5 (anything else reads as OFF)
  *   sense_low  : true when the relay coil low side (COIL-) is pulled to ground,
  *                i.e. the MOSFET or the manual button is energising the relay
  * Results are left in s->relay and s->led.
  */
-void seq_tick(seq_t *s, uint8_t adc, bool sense_low);
+void seq_tick(seq_t *s, uint8_t position, bool sense_low);
 
 #endif /* SEQUENCER_H */

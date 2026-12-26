@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <kmue@me.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * sequencer.c - fog signal sequencer (hardware independent)
  * See sequencer.h for timing constants and the meaning of each mode.
@@ -12,7 +14,7 @@ static const uint16_t PAT_POWER_WAY[]     = { T_PROLONGED, 0 };
 static const uint16_t PAT_POWER_STOPPED[] = { T_PROLONGED, T_GAP_TWO_LONG, T_PROLONGED, 0 };
 static const uint16_t PAT_SAIL[]          = { T_PROLONGED, T_GAP, T_SHORT, T_GAP, T_SHORT, 0 };
 static const uint16_t PAT_ANCHOR[]        = { T_SHORT, T_GAP, T_PROLONGED, T_GAP, T_SHORT, 0 };
-static const uint16_t PAT_TEST[]          = { T_SHORT, 0 };
+static const uint16_t PAT_TOWED[]         = { T_PROLONGED, T_GAP, T_SHORT, T_GAP, T_SHORT, T_GAP, T_SHORT, 0 };
 
 static const uint16_t *pattern_for(fog_mode_t m)
 {
@@ -21,7 +23,7 @@ static const uint16_t *pattern_for(fog_mode_t m)
     case MODE_POWER_STOPPED: return PAT_POWER_STOPPED;
     case MODE_SAIL:          return PAT_SAIL;
     case MODE_ANCHOR:        return PAT_ANCHOR;
-    case MODE_TEST:          return PAT_TEST;
+    case MODE_TOWED:         return PAT_TOWED;
     default:                 return 0;
     }
 }
@@ -54,17 +56,6 @@ static bool pattern_on_at(const uint16_t *p, uint16_t pos)
     return false;
 }
 
-uint8_t seq_decode_switch(uint8_t adc)
-{
-    /* nominal 0, 51, 102, 153, 204, 255; thresholds half way between */
-    if (adc <= 25)  return MODE_OFF;
-    if (adc <= 76)  return MODE_POWER_WAY;
-    if (adc <= 127) return MODE_POWER_STOPPED;
-    if (adc <= 178) return MODE_SAIL;
-    if (adc <= 229) return MODE_ANCHOR;
-    return MODE_TEST;
-}
-
 void seq_init(seq_t *s)
 {
     s->mode = MODE_OFF;
@@ -72,7 +63,6 @@ void seq_init(seq_t *s)
     s->raw_stable = 0;
     s->cycle_pos = 0;
     s->suppress = false;
-    s->test_done = false;
     s->relay = false;
     s->led = false;
     s->on_ticks = 0;
@@ -84,9 +74,9 @@ void seq_init(seq_t *s)
     s->led_pos = 0;
 }
 
-static void update_mode(seq_t *s, uint8_t adc)
+static void update_mode(seq_t *s, uint8_t position)
 {
-    uint8_t raw = seq_decode_switch(adc);
+    uint8_t raw = position < MODE_COUNT ? position : (uint8_t)MODE_OFF;   /* invalid reads as OFF */
 
     if (raw != s->raw_mode) {
         s->raw_mode = raw;
@@ -100,7 +90,6 @@ static void update_mode(seq_t *s, uint8_t adc)
             s->mode = (fog_mode_t)raw;
             s->cycle_pos = 0;
             s->suppress = false;
-            s->test_done = false;
             s->led_pos = 0;
         }
     }
@@ -149,17 +138,8 @@ static bool wanted_relay(seq_t *s)
     uint16_t len = pattern_length(p);
     bool on = false;
 
-    if (s->mode == MODE_TEST) {
-        if (!s->test_done) {
-            on = pattern_on_at(p, s->cycle_pos);
-            if (s->cycle_pos + 1u >= len) {
-                s->test_done = true;
-            }
-        }
-    } else {
-        if (!s->suppress) {
-            on = pattern_on_at(p, s->cycle_pos);
-        }
+    if (!s->suppress) {
+        on = pattern_on_at(p, s->cycle_pos);
     }
 
     /* advance cycle position */
@@ -167,11 +147,8 @@ static bool wanted_relay(seq_t *s)
     if (s->cycle_pos >= len) {
         s->suppress = false;           /* manual-signal pause covers one pattern only */
     }
-    if (s->mode != MODE_TEST && s->cycle_pos >= period_for(s->mode)) {
+    if (s->cycle_pos >= period_for(s->mode)) {
         s->cycle_pos = 0;
-    }
-    if (s->mode == MODE_TEST && s->cycle_pos >= len) {
-        s->cycle_pos = len;            /* park */
     }
     return on;
 }
@@ -199,9 +176,9 @@ static void update_led(seq_t *s)
     s->led_pos = (uint16_t)((s->led_pos + 1u) % T_LED_FRAME);
 }
 
-void seq_tick(seq_t *s, uint8_t adc, bool sense_low)
+void seq_tick(seq_t *s, uint8_t position, bool sense_low)
 {
-    update_mode(s, adc);
+    update_mode(s, position);
     update_manual(s, sense_low);
 
     bool was_on = s->relay;
