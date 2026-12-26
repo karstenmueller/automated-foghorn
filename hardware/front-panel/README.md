@@ -7,14 +7,18 @@
   * rotary switch Ø 10.2 mm at 15.0 mm across, 34.0 mm down;
   * locating hole Ø 3.2 mm for the switch's anti-rotation tag at 15.0 mm
     across, 43.5 mm down (9.5 mm below the spindle, hidden under the knob);
-  * LED holder Ø 8 mm at 15.0 mm across, 70.1 mm down, directly below the switch.
+  * LED holder Ø 8 mm at 15.0 mm across, 68.4 mm down, directly below the switch.
 
 Layout: the legend starts at 40 % of the width, close to the golden-ratio
-split; the rule between the switch area and the status area sits below the
-signal key, at 68 % of the height below the title bar. Each legend row sits at the height of its
-number on the scale. Three type sizes only (4.0, 2.6 and 1.9 mm), set in
-B612, an open-source typeface designed for legibility on aircraft cockpit
-displays (SIL Open Font License).
+split; the orange rule between the switch area and the status area sits at
+64 % of the height below the title. Each legend row sits at the height of its
+number on the scale. Three type sizes only (5.2, 4.0 and 2.8 mm), set in Atkinson Hyperlegible
+(Braille Institute, SIL Open Font License), a typeface that keeps similar
+characters such as 0/O and 1/l/I distinct. White on matte black (#141414)
+with two orange lines (#ff9f1a): cockpit practice, and it stays readable
+under red chart-table light, where orange on white would fade. The signal
+patterns are not printed; the box sounds the first signal a second after
+switching.
 
 The scale reads like a clock: 0 (Off) at 12 o'clock, positions 1–5 at
 1–5 o'clock, matching the switch's 30° indexing. The Lorlin CKF1030 has a
