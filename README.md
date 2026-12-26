@@ -16,14 +16,16 @@ Practical Boat Owner, 15 January 2026.
 | 1 | Under power, making way | 1 prolonged | 110 s |
 | 2 | Under power, no way | 2 prolonged | 110 s |
 | 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
-| 4 | At anchor, optional warning | short – prolonged – short | 55 s |
-| 5 | Being towed (Rule 35(e)) | 1 prolonged + 3 short | 110 s |
+| 4 | Being towed (Rule 35(e)) | 1 prolonged + 3 short | 110 s |
+| 5 | At anchor, optional warning | short – prolonged – short | 55 s |
 
 A new position starts its signal 1 s after the switch settles, so turning to a position also checks the whole chain from Pico to horn.
 
 Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
 
-Position 5 is for being towed in fog, for example after an engine failure. Rule 35(e) asks for the signal immediately after the towing vessel's, when practicable: turn to 5 right after hearing it, and the box sounds 1 s later and then every 110 s; turn away and back to re-time it.
+The positions follow the order of Rule 35: underway first (a, b, c, e), at anchor last (g).
+
+Position 4 is for being towed in fog, for example after an engine failure. Rule 35(e) asks for the signal immediately after the towing vessel's, when practicable: turn to 4 right after hearing it, and the box sounds 1 s later and then every 110 s; turn away and back to re-time it.
 
 **Status:** firmware builds and its signal logic passes the host tests.
 Not yet run on real hardware.
@@ -48,8 +50,8 @@ Blink code per position (each code repeats every 5 s, at least 2.5 s dark in bet
 | 1 | Under power, making way | ● |
 | 2 | Under power, no way | ● ● |
 | 3 | Under sail | ● ● ● |
-| 4 | At anchor | ● ● ● ● |
-| 5 | Being towed | ● ● ● ● ● |
+| 4 | Being towed | ● ● ● ● |
+| 5 | At anchor | ● ● ● ● ● |
 
 Notes:
 
