@@ -144,3 +144,9 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the host tests
 with gcc and clang, the tests of the release script and a check that the SVG
 drawings match `tools/draw_diagrams.py`. The firmware build (`Build foghorn.uf2`)
 runs on pull requests and on `main`, not on every push to `development`.
+
+## Licence
+
+Open source: firmware and tools under GPL-3.0-or-later, the hardware design under
+CERN-OHL-S-2.0, the documentation under CC BY-SA 4.0. Details and third-party
+parts: [LICENSE.md](LICENSE.md).

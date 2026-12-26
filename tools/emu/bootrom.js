@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: BSD-3-Clause AND MIT
 // RP2040 bootrom B1, built from https://github.com/raspberrypi/pico-bootrom-rp2040
 // (BSD-3-Clause, Raspberry Pi Ltd). Array taken from rp2040js demo/bootrom.ts (MIT, Uri Shaked).
 export const bootromB1 = new Uint32Array([

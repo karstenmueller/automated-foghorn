@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Karsten <https://github.com/karstenmueller>
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Work out the next release from Conventional Commits.
 
 The version lives only in Git tags (v<major>.<minor>.<patch>). This script
