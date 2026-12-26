@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Karsten <https://github.com/karstenmueller>
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * app.c - board layer of the fog horn controller (Raspberry Pi Pico)
  *
