@@ -12,12 +12,20 @@ Practical Boat Owner, 15 January 2026.
 
 | Pos | Mode | Signal | Interval |
 |---|---|---|---|
-| 0 | Off | manual button only | – |
-| 1 | Power-driven, making way | 1 prolonged | 110 s |
-| 2 | Power-driven, stopped | 2 prolonged | 110 s |
-| 3 | Sailing (also NUC, RAM, fishing, towing) | 1 prolonged + 2 short | 110 s |
-| 4 | At anchor, optional warning | short – prolonged – short | 55 s |
-| 5 | Test | 1 short, once | – |
+| 0 | Off, no power | manual button only | – |
+| 1 | Under power, making way | 1 prolonged | 110 s |
+| 2 | Under power, no way | 2 prolonged | 110 s |
+| 3 | Under sail (also NUC, towing) | 1 prolonged + 2 short | 110 s |
+| 4 | Being towed (Rule 35(e)) | 1 prolonged + 3 short | 110 s |
+| 5 | At anchor, optional warning | short – prolonged – short | 55 s |
+
+A new position starts its signal 1 s after the switch settles, so turning to a position also checks the whole chain from Pico to horn.
+
+Positions 1 and 2 apply whenever the engine drives the boat, motor-sailing included (Rule 3(b)). Position 3 applies under sail alone, also hove-to or drifting, as Rule 35(c) does not depend on way; a vessel not under command or towing gives the same signal.
+
+The positions follow the order of Rule 35: underway first (a, b, c, e), at anchor last (g).
+
+Position 4 is for being towed in fog, for example after an engine failure. Rule 35(e) asks for the signal immediately after the towing vessel's, when practicable: turn to 4 right after hearing it, and the box sounds 1 s later and then every 110 s; turn away and back to re-time it.
 
 **Status:** firmware builds and its signal logic passes the host tests.
 Not yet run on real hardware.
@@ -30,42 +38,45 @@ When several states apply, the one with the highest priority wins.
 | Priority | State | LED | Meaning |
 |---|---|---|---|
 | 1 | Fault | fast flicker, 10 Hz | COIL− held at ground for more than 15 s: manual horn button stuck, relay coil not connected, or coil/sense wire broken. The automatic signals keep running. Clears by itself 1 s after COIL− is back to normal. |
-| 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast (and the test blast). |
-| 3 | Position 0 (Off) | one 50 ms flash every 5 s | Heartbeat: powered and running, no automatic signals. |
+| 2 | Horn sounding | steady on | The controller is driving the relay, for the full length of each automatic blast. |
+| 3 | Off reading while powered | one 50 ms flash every 5 s | Heartbeat: the switch is between two detents or has a fault; no automatic signals. At position 0 itself the box has no power and the LED is dark. |
 | 4 | Positions 1–5 | n flashes of 200 ms, 0.5 s apart, repeated every 5 s | n is the selected position. |
 
 Blink code per position (each code repeats every 5 s, at least 2.5 s dark in between):
 
 | Position | Mode | LED |
 |---|---|---|
-| 0 | Off | ▪ (short heartbeat) |
-| 1 | Power-driven, making way | ● |
-| 2 | Power-driven, stopped | ● ● |
-| 3 | Sailing | ● ● ● |
-| 4 | At anchor | ● ● ● ● |
-| 5 | Test | ● ● ● ● ● |
+| 0 | Off | dark (no power) |
+| 1 | Under power, making way | ● |
+| 2 | Under power, no way | ● ● |
+| 3 | Under sail | ● ● ● |
+| 4 | Being towed | ● ● ● ● |
+| 5 | At anchor | ● ● ● ● ● |
 
 Notes:
 
 * A new switch position is accepted once it has been stable for 1 s; the blink code then restarts, which confirms the change.
+* At position 0 the switch's second pole cuts the supply: the controller draws no current and the LED is dark. The manual horn button still works, since it switches the relay directly.
 * Between two detents, or with a short between switch contacts, the controller reads Off and shows the heartbeat.
 * A press of the manual horn button is not shown on the LED. The controller notices it and skips the automatic signal of that cycle.
-* LED dark: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
+* LED dark at positions 1–5: no supply, fuse F1 blown, LED or wiring faulty, or the firmware is stuck. A stuck firmware is reset by the 2 s watchdog, so an LED that stays dark points to a hardware problem.
 
 ## Repository layout
 
 | Path | Content |
 |---|---|
 | [`docs/build-plan.md`](docs/build-plan.md) | complete build plan: circuit, board, enclosure, bill of materials, wiring, commissioning |
-| [`firmware/`](firmware/) | Pico SDK source, host tests, ready-to-flash `foghorn.uf2` |
+| [`firmware/`](firmware/) | Pico SDK source and host tests; the ready-to-flash `foghorn.uf2` is on the [Releases](../../releases/latest) page |
 | [`hardware/drawings/`](hardware/drawings/) | stripboard layout and on-board wiring (SVG + PNG) |
-| [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 110 × 80 mm at 254 dpi |
+| [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 86 × 82 mm at 254 dpi |
 | [`tools/draw_diagrams.py`](tools/draw_diagrams.py) | regenerates the drawings |
+| [`tools/spice/`](tools/spice/), [`tools/emu/`](tools/emu/) | circuit simulation and firmware-on-emulator tests |
+| [`tools/release.py`](tools/release.py) | works out the next version and the release notes from the commit messages |
 
 ## Quick start
 
 1. Build the board from the [stripboard layout](hardware/drawings/stripboard.png).
-2. Hold BOOTSEL on the Pico, plug in USB, copy [`firmware/foghorn.uf2`](firmware/foghorn.uf2) to the `RPI-RP2` drive.
+2. Download `foghorn.uf2` from the [latest release](../../releases/latest). Hold BOOTSEL on the Pico, plug in USB and copy the file to the `RPI-RP2` drive.
 3. Wire it as in the [wiring diagram](hardware/drawings/wiring.png) and work through the commissioning checklist in the build plan.
 
 ## Building the firmware
@@ -74,5 +85,68 @@ Notes:
 cd firmware
 export PICO_SDK_PATH=/path/to/pico-sdk   # tested with 2.1.1
 cmake -B build && cmake --build build    # -> build/foghorn.uf2
-make -C test                             # host unit tests
 ```
+
+## Tests
+
+```sh
+make -C firmware/test            # unit tests: sequencer and board layer (stubbed Pico SDK)
+make -C firmware/test sanitize   # with AddressSanitizer and UndefinedBehaviorSanitizer
+make -C firmware/test m32        # as 32-bit code, like the RP2040 (needs gcc-multilib)
+make -C firmware/test coverage   # fails below 90 % line coverage (needs gcovr)
+make -C firmware/test cppcheck   # static analysis
+```
+
+Two more checks run in CI:
+
+* **Circuit simulation** ([`tools/spice`](tools/spice/)): ngspice checks the
+  voltages at the Pico's pins for low battery, charging voltage, a 40 V spike,
+  the relay's switch-off kick and the unpowered Pico at Off, with resistor
+  tolerances, and the supply while the switch turns and when it switches on.
+* **Firmware on an emulated Pico** ([`tools/emu`](tools/emu/)): the built
+  `foghorn.uf2` runs on rp2040js; the test drives the switch and the coil
+  sense input and measures the relay and LED timing.
+
+The tests cover the signal patterns and intervals, switch debouncing, the
+manual button, fault detection, the LED codes, switching to Off in the middle
+of a blast, a week of simulated running, 24 hours of random inputs, the
+switch reading, the 10 ms tick with catch-up after a stall, and the order in
+which the outputs are set up at start.
+
+## Development and releases
+
+* Work happens on the `development` branch. Every push runs CI.
+* A release is a pull request from `development` into `main`. CI runs the
+  same checks on the pull request.
+* After the merge, CI works out the next version from the commit messages
+  since the last release tag (`tools/release.py`), builds `foghorn.uf2` with
+  that version, tags the commit `v<x.y.z>` and publishes a GitHub release with
+  release notes grouped by commit type. The version lives only in the tag;
+  nothing is committed back to `main`.
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+They decide the version step:
+
+| Commits since the last release | Next version |
+|---|---|
+| `BREAKING CHANGE:` footer or `type!:` | major, e.g. 1.4.2 → 2.0.0 |
+| `feat:` | minor, e.g. 1.4.2 → 1.5.0 |
+| `fix:`, `perf:`, `refactor:`, `revert:` | patch, e.g. 1.4.2 → 1.4.3 |
+| only `docs:`, `ci:`, `test:`, `build:`, `chore:` | no release |
+
+Merge pull requests with a merge commit or by rebasing, so the individual
+commits reach `main`. A squash merge keeps only the pull request title, which
+must then be a Conventional Commit itself. Builds that are not releases carry
+the version `<x.y.z>-dev.<commit>`; a local build without CI reports
+`0.0.0-dev`.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the host tests
+with gcc and clang, the tests of the release script and a check that the SVG
+drawings match `tools/draw_diagrams.py`. The firmware build (`Build foghorn.uf2`)
+runs on pull requests and on `main`, not on every push to `development`.
+
+## Licence
+
+Open source: firmware and tools under GPL-3.0-or-later, the hardware design under
+CERN-OHL-S-2.0, the documentation under CC BY-SA 4.0. Details and third-party
+parts: [LICENSE.md](LICENSE.md).
