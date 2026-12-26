@@ -89,7 +89,7 @@ link(19, 2, 24, "#d0021b")   # 5 V  -> VSYS
 link(13, 22, 25, "#111")     # GND  row 22 (LED-) -> GND bus
 
 # Left: sense transistor Q2 and gate
-resistor(6, 17, 18, "R4", "100k");     label(X(5)+4, Y(15)+4, "R4 100k", size=12)
+resistor(6, 17, 18, "R4", "47k");      label(X(5)+4, Y(15)+4, "R4 47k", size=12)
 resistor(7, 17, 23, "R3", "100k");     label(X(7)-10, Y(16)+4, "R3 100k", "end", 12)
 # Q2 BC547, flat side down: C row 19 (GP14), B row 17 (base strip), E row 18 (GND), legs formed
 for c, r in ((3, 19), (4, 17), (5, 18)):
@@ -100,7 +100,7 @@ for c, r in ((3, 19), (4, 17), (5, 18)):
 label(X(4), Y(18)-1, "Q2", "middle", 10, "white", "bold")
 label(X(1)-62, Y(17)+4, "Q2 BC547", "end", 12, "#1b2a3a", "bold")
 label(X(1)-62, Y(18)+4, "C 19 · B 17 · E 18", "end", 11, "#3d4c5c")
-resistor(5, 20, 21, "R1", "100");      label(X(5)+10, Y(20)+18, "R1 100Ω", size=12)
+link(5, 20, 21, "#888")                 # GP15 straight to the gate
 resistor(6, 21, 25, "R2", "100k");     label(X(6)+10, Y(24)+4, "R2 100k", size=12)
 # Q1 upright TO-220: G row 21, D row 23, S row 25 (legs splayed to 0.2 in)
 for r in (21, 23, 25):
@@ -131,23 +131,17 @@ for r in (24, 25, 26):
 s.append(f"<path d='M{X(17)+8} {Y(24)-10} L{X(17)+8} {Y(26)+10} A 30 40 0 0 1 {X(17)+8} {Y(24)-10} Z' fill='#222' fill-opacity='0.55'/>")
 label(X(16)-6, Y(24)+4, "OUT", "end", 11); label(X(16)-6, Y(25)+4, "GND", "end", 11); label(X(16)-6, Y(26)+4, "IN", "end", 11)
 label(X(15), Y(27)+5, "U1", "middle", 12, "#1b2a3a", "bold")
-# C3 10uF rows 24(+) 25
-lead(18, 24); lead(18, 25)
-s.append(f"<circle cx='{X(18)}' cy='{(Y(24)+Y(25))/2}' r='11' fill='#1f4e8c' fill-opacity='0.8'/>")
-label(X(18), (Y(24)+Y(25))/2+4, "+", "middle", 12, "white", "bold")
 diode(19, 26, 27, "D1")
 diode(20, 26, 25, "D2")
 lead(21, 25); lead(21, 26)
 s.append(f"<circle cx='{X(21)}' cy='{(Y(25)+Y(26))/2}' r='13' fill='#1f4e8c' fill-opacity='0.8'/>")
 label(X(21), (Y(25)+Y(26))/2+5, "+", "middle", 13, "white", "bold")
-lead(22, 25); lead(22, 26)
-s.append(f"<rect x='{X(22)-7}' y='{Y(25)+3}' width='14' height='{P-6}' rx='5' fill='#e0a030'/>")
 
-# R6 22 ohm lying on row 27 across the cut at V: J1 side (W) to D1 side (T)
+# R6 68 ohm lying on row 27 across the cut at V: J1 side (W) to D1 side (T)
 lead(20, 27); lead(23, 27)
 s.append(f"<line x1='{X(20)}' y1='{Y(27)}' x2='{X(23)}' y2='{Y(27)}' stroke='#555' stroke-width='2'/>")
 s.append(f"<rect x='{X(20)+10}' y='{Y(27)-6}' width='{3*P-20}' height='12' rx='5' fill='#d9c08a' stroke='#8a6d2f'/>")
-label((X(20)+X(23))/2, Y(27)+22, "R6 22Ω 1 W", "middle", 12)
+label((X(20)+X(23))/2, Y(27)+22, "R6 68Ω 1 W", "middle", 12)
 
 # J1 5.08 mm, column X rows 23, 25, 27, body overhanging the right edge
 s.append(f"<rect x='{X(24)-14}' y='{Y(23)-16}' width='44' height='{4*P+32}' rx='3' fill='#2b6cb0' fill-opacity='0.25' stroke='#2b6cb0' stroke-width='2'/>")
@@ -167,13 +161,11 @@ items = [
     ("D1 1N4007", "row 27 → 26, band on 26"),
     ("D2 P6KE18A", "row 26 → 25, band on 26"),
     ("C1 470 µF/35 V", "+ on row 26"),
-    ("C2 330 nF", "rows 25–26"),
-    ("C3 10 µF", "+ on row 24 (5 V)"),
     ("U1 78L05", "OUT 24, GND 25, IN 26, flat side right"),
-    ("R1 100 Ω · R2 100 k", "R3 100 k · R4 100 k · R5 330 Ω"),
-    ("R6 22 Ω 1 W", "row 27, T to W, across the cut at V"),
+    ("R2 100 k · R3 100 k", "R4 47 k · R5 330 Ω"),
+    ("R6 68 Ω 1 W", "row 27, T to W, across the cut at V"),
     ("Q2 BC547", "C row 19, B row 17, E row 18, legs formed"),
-    ("Links", "red = 5 V to VSYS, black = GND"),
+    ("Links", "red 5 V → VSYS · black GND · grey GP15 → G"),
 ]
 for i, (a, b) in enumerate(items):
     x = OX - 120 + (i % 2) * 560
