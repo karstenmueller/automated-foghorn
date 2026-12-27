@@ -91,8 +91,9 @@ Notes:
 | [`firmware/`](firmware/) | Pico SDK source and host tests; the ready-to-flash `foghorn.uf2` is on the [Releases](../../releases/latest) page |
 | [`hardware/drawings/`](hardware/drawings/) | stripboard layout and on-board wiring (SVG + PNG) |
 | [`hardware/bom/`](hardware/bom/) | parts list for ordering (CSV) |
-| [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 86 × 82 mm at 254 dpi |
+| [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay 100 × 100 mm, light grey or black, print files and drilling template |
 | [`tools/draw_diagrams.py`](tools/draw_diagrams.py) | regenerates the drawings |
+| [`tools/draw_front_panel.py`](tools/draw_front_panel.py) | draws the front panel print files |
 | [`tools/spice/`](tools/spice/), [`tools/emu/`](tools/emu/) | circuit simulation and firmware-on-emulator tests |
 | [`tools/release.py`](tools/release.py) | works out the next version and the release notes from the commit messages |
 
