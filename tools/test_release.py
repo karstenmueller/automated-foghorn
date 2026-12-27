@@ -112,11 +112,11 @@ class ReleaseTest(unittest.TestCase):
     def test_merge_commits_are_skipped(self):
         self.r.commit("feat: start")
         self.r.tag("v1.0.0")
-        self.r.git("checkout", "-q", "-b", "development")
+        self.r.git("checkout", "-q", "-b", "dev")
         self.r.commit("fix: inside branch")
         self.r.git("checkout", "-q", "main")
         self.r.git("merge", "-q", "--no-ff", "-m",
-                   "Merge pull request #2 from x/development", "development")
+                   "Merge pull request #2 from x/dev", "dev")
         version, release, text = self.r.run()
         self.assertEqual((version, release), ("1.0.1", True))
         self.assertNotIn("Merge pull request", text)
