@@ -18,7 +18,7 @@ COLS, ROWS = 24, 27
 X = lambda c: OX + (c - 1) * P
 Y = lambda r: OY + (r - 1) * P
 s = []
-W, H = OX + COLS * P + 230, OY + ROWS * P + 230
+W, H = OX + COLS * P + 230, OY + ROWS * P + 256
 s.append(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'>")
 s.append(f"<rect width='{W}' height='{H}' fill='white'/>")
 s.append(f"<text x='{OX}' y='40' {FONT} font-size='24' font-weight='bold' fill='#1b2a3a'>Stripboard layout – component side, copper strips shown through</text>")
@@ -33,8 +33,9 @@ for c in range(1, COLS + 1):
     for r in range(1, ROWS + 1):
         s.append(f"<circle cx='{X(c)}' cy='{Y(r)}' r='3.5' fill='white' stroke='#b08a56' stroke-width='1'/>")
 # cuts under the Pico (column L = 12) rows 1-21, row 17 at H (Q2 base strip
-# isolated from GP13) and row 27 at V (R6 between J1 and D1)
-for c, r in [(12, r) for r in range(1, 22)] + [(8, 17), (22, 27)]:
+# isolated from GP13), row 1 at H (3V3 rail of R7-R11 isolated from GP0) and
+# row 27 at V (R6 between J1 and D1)
+for c, r in [(12, r) for r in range(1, 22)] + [(8, 1), (8, 17), (22, 27)]:
     x, y = X(c), Y(r)
     s.append(f"<path d='M{x-7} {y-7} L{x+7} {y+7} M{x+7} {y-7} L{x-7} {y+7}' stroke='#d0021b' stroke-width='3'/>")
 
@@ -47,7 +48,7 @@ label((X(9)+X(16))/2, Y(10)+5, "Raspberry Pi", "middle", 15, "#1f6b41", "bold")
 label((X(9)+X(16))/2, Y(11)+5, "Pico H", "middle", 15, "#1f6b41", "bold")
 label((X(9)+X(16))/2, Y(12)+6, "USB at top", "middle", 12, "#1f6b41")
 left = {3: "GND", 4: "GP2", 5: "GP3", 6: "GP4", 7: "GP5", 8: "GND", 9: "GP6", 13: "GND", 18: "GND", 19: "GP14", 20: "GP15"}
-right = {2: "VSYS", 3: "GND", 8: "GND", 13: "GND", 18: "GND", 20: "GP16"}
+right = {2: "VSYS", 3: "GND", 5: "3V3", 8: "GND", 13: "GND", 18: "GND", 20: "GP16"}
 for r in range(1, 21):
     for c in (9, 16):
         s.append(f"<rect x='{X(c)-6}' y='{Y(r)-6}' width='12' height='12' fill='#1f6b41'/>")
@@ -87,6 +88,15 @@ def link(c, r1, r2, color):
 link(2, 18, 25, "#111")      # GND  Pico -> GND bus
 link(19, 2, 24, "#d0021b")   # 5 V  -> VSYS
 link(13, 22, 25, "#111")     # GND  row 22 (LED-) -> GND bus
+
+# 3V3 from pin 36 (row 5, right) to row 1 left, insulated, on the copper side
+s.append(f"<path d='M{X(17)} {Y(5)} L{X(17)} {Y(1)+15} L{X(7)} {Y(1)+15} L{X(7)} {Y(1)}' fill='none' stroke='#e07b00' stroke-width='4' stroke-dasharray='8 5' stroke-linejoin='round'/>")
+lead(17, 5); lead(7, 1)
+# pull-ups for the switch inputs: 3V3 rail on row 1 to GP2-GP6
+for i, r in enumerate((4, 5, 6, 7, 9)):
+    resistor(2 + i, 1, r, f"R{7 + i}", "1k")
+    label(X(2 + i), Y(1) - 10, f"R{7 + i}", "middle", 10)
+label(X(1)-62, Y(1)+4, "3V3 rail", "end", 11, "#e07b00", "bold")
 
 # Left: sense transistor Q2 and gate
 resistor(6, 17, 18, "R4", "47k");      label(X(5)+4, Y(15)+4, "R4 47k", size=12)
@@ -132,16 +142,16 @@ s.append(f"<path d='M{X(17)+8} {Y(24)-10} L{X(17)+8} {Y(26)+10} A 30 40 0 0 1 {X
 label(X(16)-6, Y(24)+4, "OUT", "end", 11); label(X(16)-6, Y(25)+4, "GND", "end", 11); label(X(16)-6, Y(26)+4, "IN", "end", 11)
 label(X(15), Y(27)+5, "U1", "middle", 12, "#1b2a3a", "bold")
 diode(19, 26, 27, "D1")
-diode(20, 26, 25, "D2")
+diode(10, 26, 25, "D2"); label(X(10)+12, Y(26)-10, "D2", size=12)
 lead(21, 25); lead(21, 26)
 s.append(f"<circle cx='{X(21)}' cy='{(Y(25)+Y(26))/2}' r='13' fill='#1f4e8c' fill-opacity='0.8'/>")
 label(X(21), (Y(25)+Y(26))/2+5, "+", "middle", 13, "white", "bold")
 
-# R6 68 ohm lying on row 27 across the cut at V: J1 side (W) to D1 side (T)
+# R6 68 ohm, 2 W, standing on row 27 across the cut at V: J1 side (W) to D1 side (T)
 lead(20, 27); lead(23, 27)
 s.append(f"<line x1='{X(20)}' y1='{Y(27)}' x2='{X(23)}' y2='{Y(27)}' stroke='#555' stroke-width='2'/>")
 s.append(f"<rect x='{X(20)+10}' y='{Y(27)-6}' width='{3*P-20}' height='12' rx='5' fill='#d9c08a' stroke='#8a6d2f'/>")
-label((X(20)+X(23))/2, Y(27)+22, "R6 68Ω 1 W", "middle", 12)
+label((X(20)+X(23))/2, Y(27)+22, "R6 68Ω 2 W, upright", "middle", 12)
 
 # J1 5.08 mm, column X rows 23, 25, 27, body overhanging the right edge
 s.append(f"<rect x='{X(24)-14}' y='{Y(23)-16}' width='44' height='{4*P+32}' rx='3' fill='#2b6cb0' fill-opacity='0.25' stroke='#2b6cb0' stroke-width='2'/>")
@@ -159,13 +169,15 @@ label(X(24)+36, Y(22)+4, "GND", size=12, color="#7a6a4a")
 ly = Y(ROWS) + 100
 items = [
     ("D1 1N4007", "row 27 → 26, band on 26"),
-    ("D2 P6KE18A", "row 26 → 25, band on 26"),
+    ("D2 1.5KE18A", "column J, row 26 → 25, band on 26, holes 1.2 mm"),
     ("C1 470 µF/35 V", "+ on row 26"),
     ("U1 78L05", "OUT 24, GND 25, IN 26, flat side right"),
     ("R2 100 k · R3 100 k", "R4 47 k · R5 330 Ω"),
-    ("R6 68 Ω 1 W", "row 27, T to W, across the cut at V"),
+    ("R6 68 Ω 2 W", "upright, row 27, T to W, across the cut at V"),
     ("Q2 BC547", "C row 19, B row 17, E row 18, legs formed"),
     ("Links", "red 5 V → VSYS · black GND · grey GP15 → G"),
+    ("R7–R11 1 k", "row 1 → rows 4, 5, 6, 7, 9 (GP2–GP6)"),
+    ("3V3 link", "orange, Q5 → G1, insulated, on the copper side"),
 ]
 for i, (a, b) in enumerate(items):
     x = OX - 120 + (i % 2) * 560
@@ -215,14 +227,14 @@ t.append("<rect x='60' y='270' width='100' height='100' rx='8' fill='#f2f4f7' st
 L(110, 315, "Battery", "middle", 15, weight="bold"); L(110, 337, "12 V", "middle", 14)
 L(126, 290, "+", size=18, color=RED, weight="bold"); L(126, 362, "−", size=18, weight="bold")
 # fuses
-for y, a, b in ((150, "Horn fuse", "per horn current"), (230, "F1 1 A", "controller")):
+for y, a, b in ((150, "Horn fuse", "10 A"), (230, "F1 1 A", "controller")):
     t.append(f"<rect x='210' y='{y-14}' width='80' height='28' rx='6' fill='#fff' stroke='#1b2a3a' stroke-width='2'/>")
     t.append(f"<line x1='222' y1='{y}' x2='278' y2='{y}' stroke='#1b2a3a' stroke-width='2'/>")
     L(250, y - 22, a, "middle", 13, weight="bold"); L(250, y + 32, b, "middle", 12, "#3d4c5c")
 # relay
 t.append("<rect x='600' y='100' width='160' height='160' rx='8' fill='#f2f4f7' stroke='#1b2a3a' stroke-width='2'/>")
-L(680, 162, "K1", "middle", 18, weight="bold"); L(680, 184, "12 V / 40 A", "middle", 13)
-L(680, 204, "with diode", "middle", 13)
+L(680, 162, "K1", "middle", 18, weight="bold"); L(680, 184, "12 V / 30 A", "middle", 13)
+L(680, 218, "D3 across 85/86", "middle", 13)
 L(612, 135, "30", size=13, weight="bold"); L(612, 195, "86", size=13, weight="bold")
 L(748, 135, "87", "end", 13, weight="bold"); L(690, 252, "85", size=13, weight="bold")
 t.append("<rect x='40' y='64' width='750' height='314' rx='12' fill='none' stroke='#7a8a9a' stroke-width='2' stroke-dasharray='10 7'/>")
@@ -242,7 +254,7 @@ L(888, 404, "works with the controller off", size=12, color="#3d4c5c")
 # controller
 t.append("<rect x='500' y='400' width='240' height='140' rx='10' fill='#e8f1fb' stroke='#2b6cb0' stroke-width='2'/>")
 L(620, 455, "Fog horn controller", "middle", 16, "#1b2a3a", "bold")
-L(620, 477, "Hammond 1555F2GY", "middle", 13, "#3d4c5c")
+L(620, 477, "ABS box 122 × 120 × 55 mm", "middle", 13, "#3d4c5c")
 L(560, 422, "+12 V", "middle", 12, "#2b6cb0", "bold"); L(680, 422, "COIL−", "middle", 12, "#2b6cb0", "bold")
 L(620, 530, "GND", "middle", 12, "#2b6cb0", "bold")
 L(500, 568, "J1 via M16 gland", size=12, color="#3d4c5c")
@@ -250,7 +262,7 @@ L(500, 568, "J1 via M16 gland", size=12, color="#3d4c5c")
 L(560, GB + 30, "Ground bus / battery −", "middle", 14, weight="bold")
 # legend
 ly = 670
-for i, (col, w, txt) in enumerate(((RED, 7, "horn current (see cable table)"), (RED, 3, "control, 0.75 mm²"),
+for i, (col, w, txt) in enumerate(((RED, 7, "horn current, 4 mm² (mast run 13.5 m)"), (RED, 3, "control, 0.75 mm²"),
                                    (YEL, 3, "COIL− (relay pin 85), 0.75 mm²"), (BLK, 3, "ground"))):
     x = (40, 380, 640, 960)[i]
     t.append(f"<line x1='{x}' y1='{ly-5}' x2='{x+36}' y2='{ly-5}' stroke='{col}' stroke-width='{w}'/>")

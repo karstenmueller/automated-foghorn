@@ -1,0 +1,31 @@
+order_code,quantity,reference,item,manufacturer_part_no,unit_price_gbp_ex_vat
+SC19560,1,Pico,Raspberry Pi Pico H (with headers),RASPBERRY PI PICO H,3.71
+CN14539,5,,"Female header 1 × 20, 2.54 mm, gold-plated",2212S-20SG-85,0.43
+SC15743,5,U1,"Voltage regulator 78L05, TO-92",L78L05ABZ,0.21
+SC11125,1,Q1,MOSFET IRLZ34N,IRLZ34NPBF,1.28
+SC15784,5,Q2,Transistor BC547C,BC547CBU,0.15
+SC15525,10,"D1, D3",Diode 1N4007,1N4007G+,0.03
+SC18688,5,D2,"TVS diode P6KE18CA (bidirectional, fits because D1 blocks reverse polarity)",P6KE18CA,0.40
+CA09988,5,C1,"Electrolytic capacitor 470 µF/35 V, 105 °C",EEUFR1V471L,0.22
+RE09058,5,R6,"Resistor 68 Ω, 2 W, metal film",MFP2-68R JI,0.49
+RE07823,10,"R2, R3","Resistor 100 kΩ, 0.6 W",MCMF006FF1003A50,0.05
+RE07816,10,R4,"Resistor 47 kΩ, 0.6 W",MCMF006FF4702A50,0.05
+RE07765,10,R5,"Resistor 330 Ω, 0.6 W",MCMF006FF3300A50,0.05
+RE07777,10,R7–R11,"Resistor 1 kΩ, 0.6 W",MCMF006FF1001A50,0.05
+CN22083,1,J1,"Screw terminal, 3 pins, 5.08 mm",MC000049,0.27
+PC03068,1,,"Stripboard 100 × 160 mm, cut to 75 × 100 mm",500-090,2.09
+SW04137,1,S1,"Rotary switch Lorlin CK1030, 2 poles × 6 positions, solder tags",CK1030,2.58
+SW05884,1,,"Knob 28 mm with marker line, 6 mm shaft",CP-LB28-6-6D,1.41
+SC19940,5,LED,"LED 5 mm, yellow, diffused",MP008550,0.16
+SC22005,1,LED,LED holder for an 8 mm hole,R9-4815L,0.46
+EN85479,1,,"ABS enclosure 120 × 120 × 60 mm with flanges, grey",MC001076,6.35
+CBBR7374,1,,Cable gland M16,PP01651,0.28
+PC02603,4,,Standoff M3 × 10 mm,005.03.103,0.20
+SW06524,1,K1,Automotive relay 12 V / 40 A with bracket,CB1A-M-12V,4.89
+CN11429,1,K1,"Push-on terminals 6.3 mm, red, pack of 10 (pins 85, 86)",PP01787,0.82
+CN11431,1,K1,"Push-on terminals 6.3 mm, blue, pack of 10 (pin 30)",PP01789,0.79
+CN11432,1,K1,"Push-on terminals 6.3 mm, yellow, pack of 10 (pin 87)",PP01790,1.43
+FF03293,1,Horn fuse,"In-line blade fuse holder, 30 A",MP001007,2.00
+FF02738,10,Horn fuse,Blade fuse 10 A,0287010.PXCN,0.21
+FF03278,1,F1,In-line fuse holder 5 × 20 mm,MC11WF031,0.55
+FF03071,1,F1,"Fuse 5 × 20 mm, 1 A fast",MC000903,0.17

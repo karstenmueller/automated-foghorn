@@ -14,9 +14,10 @@ horn button stays wired in parallel. On top of that, it aims to be:
   the rule, with intervals safely under the two-minute limit.
 * **Simple to build:** a Raspberry Pi Pico on stripboard with common parts,
   no custom circuit board, no programmer; new firmware is copied over USB.
-* **Affordable:** about £45 for the box, more than the original mainly for
-  the sealed enclosure and switch.
-* **Robust:** a sealed box for the cockpit or chart table, no connection to
+* **Affordable:** about 46 € (or £54) for the box without the horn, all
+  parts from one shop in Germany or in the UK.
+* **Robust:** a closed box for a dry place below deck such as the chart table
+  (not for the cockpit), no connection to
   NMEA 2000 or the engine (D+), no power drawn at Off, and a watchdog that
   restarts the Pico if it hangs.
 * **Safe when something fails:** the manual button always works, a fault
@@ -89,8 +90,10 @@ Notes:
 | [`docs/build-plan.md`](docs/build-plan.md) | complete build plan: circuit, board, enclosure, bill of materials, wiring, commissioning |
 | [`firmware/`](firmware/) | Pico SDK source and host tests; the ready-to-flash `foghorn.uf2` is on the [Releases](../../releases/latest) page |
 | [`hardware/drawings/`](hardware/drawings/) | stripboard layout and on-board wiring (SVG + PNG) |
-| [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay, print file 86 × 82 mm at 254 dpi |
+| [`hardware/bom/`](hardware/bom/) | parts list for ordering (CSV) |
+| [`hardware/front-panel/`](hardware/front-panel/) | front panel overlay 100 × 100 mm, light grey or black, print files and drilling template |
 | [`tools/draw_diagrams.py`](tools/draw_diagrams.py) | regenerates the drawings |
+| [`tools/draw_front_panel.py`](tools/draw_front_panel.py) | draws the front panel print files |
 | [`tools/spice/`](tools/spice/), [`tools/emu/`](tools/emu/) | circuit simulation and firmware-on-emulator tests |
 | [`tools/release.py`](tools/release.py) | works out the next version and the release notes from the commit messages |
 
