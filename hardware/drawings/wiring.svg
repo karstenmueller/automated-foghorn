@@ -29,7 +29,7 @@
 <rect x='210' y='136' width='80' height='28' rx='6' fill='#fff' stroke='#1b2a3a' stroke-width='2'/>
 <line x1='222' y1='150' x2='278' y2='150' stroke='#1b2a3a' stroke-width='2'/>
 <text x='250' y='128' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='middle' fill='#1b2a3a' font-weight='bold'>Horn fuse</text>
-<text x='250' y='182' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='#3d4c5c' font-weight='normal'>per horn current</text>
+<text x='250' y='182' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle' fill='#3d4c5c' font-weight='normal'>10 A</text>
 <rect x='210' y='216' width='80' height='28' rx='6' fill='#fff' stroke='#1b2a3a' stroke-width='2'/>
 <line x1='222' y1='230' x2='278' y2='230' stroke='#1b2a3a' stroke-width='2'/>
 <text x='250' y='208' font-family='DejaVu Sans, Arial, sans-serif' font-size='13' text-anchor='middle' fill='#1b2a3a' font-weight='bold'>F1 1 A</text>
@@ -64,7 +64,7 @@
 <text x='500' y='568' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>J1 via M16 gland</text>
 <text x='560' y='650' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' text-anchor='middle' fill='#1b2a3a' font-weight='bold'>Ground bus / battery −</text>
 <line x1='40' y1='665' x2='76' y2='665' stroke='#d0021b' stroke-width='7'/>
-<text x='86' y='670' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>horn current (see cable table)</text>
+<text x='86' y='670' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>horn current, 4 mm² (mast run 13.5 m)</text>
 <line x1='380' y1='665' x2='416' y2='665' stroke='#d0021b' stroke-width='3'/>
 <text x='426' y='670' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='start' fill='#3d4c5c' font-weight='normal'>control, 0.75 mm²</text>
 <line x1='640' y1='665' x2='676' y2='665' stroke='#e0a800' stroke-width='3'/>
