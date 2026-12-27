@@ -21,16 +21,19 @@ patterns are not printed; the box sounds the first signal a second after
 switching.
 
 The scale reads like a clock: 0 (Off) at 12 o'clock, positions 1–5 at
-1–5 o'clock, matching the switch's 30° indexing. The Lorlin CKF1030 has a
+1–5 o'clock, matching the switch's 30° indexing. The Lorlin CK1030 has a
 metric 6 mm spindle without a flat, so the knob sets the pointer: turn the
 switch fully anticlockwise (Lorlin's position 1, our 0), then fit the knob
 pointing straight up. The stop limits it to these six detents. Cut the
 50 mm spindle to suit the knob.
 
-Enclosure: Hammond 1555F2GY, 120 × 90 × 61 mm. The label recess in the lid
-lies between the four cover screws. Hammond's 1555F drawing does not
-dimension it; measured from that drawing it is about 87 × 83.7 mm (the
-flanged-lid 1555FF drawing gives 88.8 × 83.75 mm). The 86 × 82 mm overlay
-leaves about 0.5 mm all round. Check the recess with a ruler before printing.
+Enclosure: ABS box 122 × 120 × 55 mm (Reichelt 5U310700), or in the UK
+120 × 120 × 60 mm (CPC EN85479, lid screws 106 mm apart). The overlay fits
+between the four lid screws: the lid drawing leaves 94 mm between the screw
+corners across and 74 mm down, and the overlay stays clear of the corners.
+Centre it on the lid and check the fit before printing.
+
+The knob is 28 mm across. It covers the dashed ring and the short scale marks;
+the numbers stay visible.
 
 Licence: CERN-OHL-S-2.0, see [LICENSE.md](../../LICENSE.md).

@@ -31,13 +31,16 @@ from dataclasses import dataclass, field
 R2 = 100e3      # gate pull-down (GP15 drives the gate directly)
 R3 = 100e3      # Q2 base resistor from COIL-
 R4 = 47e3       # Q2 base-emitter resistor
+R7 = 1e3        # R7-R11: external pull-ups on the switch inputs GP2-GP6
 R6 = 68.0       # inrush and load-dump limiter between the power switch and D1
 C1 = 470e-6     # input reservoir, also bridges the switch's break-before-make gap
 R_PU = (50e3, 80e3)   # RP2040 pull-up range (strongest, weakest)
 TOL = 0.05      # resistor tolerance used for the worst cases
 R_COIL = 85.0   # 12 V automotive relay coil (typical 80-90 ohm)
 L_COIL = 0.25   # coil inductance in henry (typical, not measured)
-I_PICO = 0.025  # current the Pico draws from VSYS
+I_PICO = 0.028  # current the Pico draws from VSYS, 3.3 mA of it through one of R7-R11
+R_CONTACT = 100.0   # tarnished switch contact, assumed
+I_WET_MIN = 1e-3    # wetting current wanted through the silver-plated contacts
 I_REG_Q = 0.0038    # 78L05 quiescent current
 VSYS_MIN = 1.8      # Pico VSYS minimum (on-board buck-boost)
 SWITCH_GAP = 30e-3  # assumed contact gap while turning from one position to the next
@@ -55,8 +58,8 @@ VPIN_MAX = IOVDD + 0.5      # RP2040 table 629, absolute maximum
 VPIN_MIN = -0.5
 REG_VIN_MAX = 30.0          # 78L05 absolute maximum input
 REG_P_MAX = 0.6             # 78L05 TO-92 at 25 degC, derated to keep margin
-R6_PULSE_MAX = 7.0          # Vishay PR01 (1 W), single pulse of 0.4 s, read from the datasheet chart
-D2_P_MAX = 5.0              # P6KE18A steady-state rating (TL 75 degC); the pulse lasts 0.4 s
+R6_PULSE_MAX = 9.0          # Vitrohm PO593 (2 W), single pulse of 0.4 s, about 10 W read from the datasheet chart
+D2_P_MAX = 5.0              # 1.5KE18A steady-state rating (TL 75 degC); the pulse lasts 0.4 s
 FLYBACK_MAX = 1.5           # COIL- may rise this far above +12 V at switch-off
 
 MODELS = """
@@ -326,6 +329,23 @@ Rload vd 0 {10.3 / (I_PICO + I_REG_Q):g}
         ".tran 100u 600m",
         [("max_vd", "<=", REG_VIN_MAX), ("avg_p_r6", "<=", R6_PULSE_MAX), ("max_p_d2", "<=", D2_P_MAX)]))
 
+    # 5j. a selected switch position: the external pull-up drives enough current
+    # through the silver-plated contact, and GP2-GP6 still read low when the
+    # contact has tarnished.
+    out.append(Case(
+        f"Switch position selected, {R_CONTACT:g} ohm contact: wetting current, input reads low",
+        f"""
+Viovdd iovdd 0 DC {IOVDD}
+* the RP2040's own pull-up stays on in parallel
+Rpu iovdd gp2 {{rpu}}
+R7 iovdd gp2 {{r7}}
+Rcontact gp2 com {R_CONTACT}
+Vcom com 0 DC 0
+""",
+        ".op",
+        [("i(vcom)", ">=", I_WET_MIN), ("v(gp2)", "<=", VIL_MAX - 0.3)],
+        {"r7": R7 * lo, "rpu": R_PU[0]}))
+
     # 6. regulator dissipation at the highest normal input
     p_reg = (14.8 - 0.7 - 5.0) * I_PICO
     out.append(Case(
@@ -372,6 +392,7 @@ ABLATE = {
     "R3": "open",   # Q2 base resistor
     "R4": "open",   # Q2 base-emitter resistor
     "R6": "short",  # inrush limiter
+    "R7": "open",   # pull-up on a switch input, stands for R7-R11
     "D1": "short",  # reverse-polarity diode
     "D2": "open",   # TVS
     "D3": "open",   # flyback diode
