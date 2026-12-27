@@ -14,7 +14,7 @@ horn button stays wired in parallel. On top of that, it aims to be:
   the rule, with intervals safely under the two-minute limit.
 * **Simple to build:** a Raspberry Pi Pico on stripboard with common parts,
   no custom circuit board, no programmer; new firmware is copied over USB.
-* **Affordable:** about 46 € (or £44) for the box without the horn, all
+* **Affordable:** about 46 € (or £54) for the box without the horn, all
   parts from one shop in Germany or in the UK.
 * **Robust:** a closed box for a dry place below deck such as the chart table
   (not for the cockpit), no connection to

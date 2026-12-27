@@ -7,7 +7,7 @@ A small box at the chart table gives the COLREGS Rule 35 fog signals automatical
 
 Design goals: as simple, robust and cheap as possible, programmed over USB. No NMEA 2000, no engine sensing.
 
-Estimated cost: about 95 € in Germany or about £92 in the UK including the horn; about 46 € or £44 for the controller alone, plus shipping for the horn and, in Germany, for the controller.
+Estimated cost: about 95 € in Germany or about £102 in the UK including the horn; about 46 € or £54 for the controller alone, plus shipping for the horn and, in Germany, for the controller.
 
 ## Sound signals
 
@@ -146,19 +146,19 @@ Prices incl. VAT, without shipping. No minimum quantities; the list is also in [
 
 ### United Kingdom: CPC
 
-Prices excl. VAT. Delivery is free from £20 excl. VAT. Some small parts are sold in fives or tens; the quantities below include the minimums we know of, and the basket may round up others. Prices of the small parts are approximate. The manufacturer part numbers help with ordering elsewhere. The list is also in [hardware/bom/cpc.csv](../hardware/bom/cpc.csv).
+Prices excl. VAT, read from a filled basket on 27 December 2026 with every item in stock. Delivery was free; orders under £24.99 excl. VAT carry a £3.75 handling charge. Several small parts are only sold in fives or tens, and the quantities below include these minimums. The manufacturer part numbers help with ordering elsewhere. The list is also in [hardware/bom/cpc.csv](../hardware/bom/cpc.csv), as order codes and quantities for CPC’s “Paste a List” page.
 
 | Ref | Item | Manufacturer part no. | CPC no. | Qty | Price |
 | --- | --- | --- | --- | --- | --- |
 | Pico | Raspberry Pi Pico H (with headers) | RASPBERRY PI PICO H | [SC19560](https://cpc.farnell.com/search?st=SC19560) | 1 | £3.71 |
 | – | Female header 1 × 20, 2.54 mm, gold-plated | 2212S-20SG-85 | [CN14539](https://cpc.farnell.com/search?st=CN14539) | 5 | £2.15 |
-| U1 | Voltage regulator 78L05, TO-92 | L78L05ABZ | [SC15743](https://cpc.farnell.com/search?st=SC15743) | 1 | £0.21 |
+| U1 | Voltage regulator 78L05, TO-92 | L78L05ABZ | [SC15743](https://cpc.farnell.com/search?st=SC15743) | 5 | £1.05 |
 | Q1 | MOSFET IRLZ34N | IRLZ34NPBF | [SC11125](https://cpc.farnell.com/search?st=SC11125) | 1 | £1.28 |
 | Q2 | Transistor BC547C | BC547CBU | [SC15784](https://cpc.farnell.com/search?st=SC15784) | 5 | £0.75 |
-| D1, D3 | Diode 1N4007 | 1N4007G+ | [SC15525](https://cpc.farnell.com/search?st=SC15525) | 2 | £0.06 |
+| D1, D3 | Diode 1N4007 | 1N4007G+ | [SC15525](https://cpc.farnell.com/search?st=SC15525) | 10 | £0.30 |
 | D2 | TVS diode P6KE18CA (bidirectional, fits because D1 blocks reverse polarity) | P6KE18CA | [SC18688](https://cpc.farnell.com/search?st=SC18688) | 5 | £2.00 |
-| C1 | Electrolytic capacitor 470 µF/35 V, 105 °C | EEUFR1V471L | [CA09988](https://cpc.farnell.com/search?st=CA09988) | 1 | £0.22 |
-| R6 | Resistor 68 Ω, 2 W, metal film | MFP2-68R JI | [RE09058](https://cpc.farnell.com/search?st=RE09058) | 1 | £0.49 |
+| C1 | Electrolytic capacitor 470 µF/35 V, 105 °C | EEUFR1V471L | [CA09988](https://cpc.farnell.com/search?st=CA09988) | 5 | £1.10 |
+| R6 | Resistor 68 Ω, 2 W, metal film | MFP2-68R JI | [RE09058](https://cpc.farnell.com/search?st=RE09058) | 5 | £2.45 |
 | R2, R3 | Resistor 100 kΩ, 0.6 W | MCMF006FF1003A50 | [RE07823](https://cpc.farnell.com/search?st=RE07823) | 10 | £0.50 |
 | R4 | Resistor 47 kΩ, 0.6 W | MCMF006FF4702A50 | [RE07816](https://cpc.farnell.com/search?st=RE07816) | 10 | £0.50 |
 | R5 | Resistor 330 Ω, 0.6 W | MCMF006FF3300A50 | [RE07765](https://cpc.farnell.com/search?st=RE07765) | 10 | £0.50 |
@@ -167,23 +167,23 @@ Prices excl. VAT. Delivery is free from £20 excl. VAT. Some small parts are sol
 | – | Stripboard 100 × 160 mm, cut to 75 × 100 mm | 500-090 | [PC03068](https://cpc.farnell.com/search?st=PC03068) | 1 | £2.09 |
 | S1 | Rotary switch Lorlin CK1030, 2 poles × 6 positions, solder tags | CK1030 | [SW04137](https://cpc.farnell.com/search?st=SW04137) | 1 | £2.58 |
 | – | Knob 28 mm with marker line, 6 mm shaft | CP-LB28-6-6D | [SW05884](https://cpc.farnell.com/search?st=SW05884) | 1 | £1.41 |
-| LED | LED 5 mm, yellow | L-7113LYD | [SC08049](https://cpc.farnell.com/search?st=SC08049) | 1 | £0.04 |
+| LED | LED 5 mm, yellow, diffused | MP008550 | [SC19940](https://cpc.farnell.com/search?st=SC19940) | 5 | £0.80 |
 | LED | LED holder for an 8 mm hole | R9-4815L | [SC22005](https://cpc.farnell.com/search?st=SC22005) | 1 | £0.46 |
 | – | ABS enclosure 120 × 120 × 60 mm with flanges, grey | MC001076 | [EN85479](https://cpc.farnell.com/search?st=EN85479) | 1 | £6.35 |
 | – | Cable gland M16 | PP01651 | [CBBR7374](https://cpc.farnell.com/search?st=CBBR7374) | 1 | £0.28 |
 | – | Standoff M3 × 10 mm | 005.03.103 | [PC02603](https://cpc.farnell.com/search?st=PC02603) | 4 | £0.80 |
-| K1 | Automotive relay 12 V / 40 A with bracket | CB1A-M-12V | [SW06524](https://cpc.farnell.com/search?st=SW06524) | 1 | £3.81 |
+| K1 | Automotive relay 12 V / 40 A with bracket | CB1A-M-12V | [SW06524](https://cpc.farnell.com/search?st=SW06524) | 1 | £4.89 |
 | K1 | Push-on terminals 6.3 mm, red, pack of 10 (pins 85, 86) | PP01787 | [CN11429](https://cpc.farnell.com/search?st=CN11429) | 1 | £0.82 |
-| K1 | Push-on terminals 6.3 mm, blue, pack of 10 (pin 30) | PP01789 | [CN11431](https://cpc.farnell.com/search?st=CN11431) | 1 | £0.78 |
+| K1 | Push-on terminals 6.3 mm, blue, pack of 10 (pin 30) | PP01789 | [CN11431](https://cpc.farnell.com/search?st=CN11431) | 1 | £0.79 |
 | K1 | Push-on terminals 6.3 mm, yellow, pack of 10 (pin 87) | PP01790 | [CN11432](https://cpc.farnell.com/search?st=CN11432) | 1 | £1.43 |
 | Horn fuse | In-line blade fuse holder, 30 A | MP001007 | [FF03293](https://cpc.farnell.com/search?st=FF03293) | 1 | £2.00 |
-| Horn fuse | Blade fuse 10 A | 0287010.PXCN | [FF02738](https://cpc.farnell.com/search?st=FF02738) | 1 | £0.21 |
+| Horn fuse | Blade fuse 10 A | 0287010.PXCN | [FF02738](https://cpc.farnell.com/search?st=FF02738) | 10 | £2.10 |
 | F1 | In-line fuse holder 5 × 20 mm | MC11WF031 | [FF03278](https://cpc.farnell.com/search?st=FF03278) | 1 | £0.55 |
 | F1 | Fuse 5 × 20 mm, 1 A fast | MC000903 | [FF03071](https://cpc.farnell.com/search?st=FF03071) | 1 | £0.17 |
-| | **Controller, excl. VAT** | | | | **£36.92** |
-| | **Controller, incl. 20 % VAT** | | | | **£44.30** |
+| | **Controller, excl. VAT** | | | | **£44.58** |
+| | **Controller, incl. 20 % VAT** | | | | **£53.50** |
 | | Horn: Ongaro Mini Compact 10036, 12 V, 410 Hz, 3–5 A depending on the seller’s data, stainless steel ([Force 4](https://www.force4.co.uk/item/Ongaro/Mini-Compact-Horn-12V/9I9) 160027), incl. VAT | 10036 | | 1 | about £48 |
-| | **Total, incl. VAT** | | | | **about £92** |
+| | **Total, incl. VAT** | | | | **about £102** |
 
 Differences from the German list: the stripboard is larger and must be cut to size, the enclosure is 5 mm deeper and has mounting flanges, D2 is bidirectional, the relay carries 40 A, and the horn is a different model because we found no UK shop with the Marco MT1-L.
 
