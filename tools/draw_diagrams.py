@@ -215,7 +215,7 @@ t.append("<rect x='60' y='270' width='100' height='100' rx='8' fill='#f2f4f7' st
 L(110, 315, "Battery", "middle", 15, weight="bold"); L(110, 337, "12 V", "middle", 14)
 L(126, 290, "+", size=18, color=RED, weight="bold"); L(126, 362, "−", size=18, weight="bold")
 # fuses
-for y, a, b in ((150, "Horn fuse", "per horn current"), (230, "F1 1 A", "controller")):
+for y, a, b in ((150, "Horn fuse", "10 A"), (230, "F1 1 A", "controller")):
     t.append(f"<rect x='210' y='{y-14}' width='80' height='28' rx='6' fill='#fff' stroke='#1b2a3a' stroke-width='2'/>")
     t.append(f"<line x1='222' y1='{y}' x2='278' y2='{y}' stroke='#1b2a3a' stroke-width='2'/>")
     L(250, y - 22, a, "middle", 13, weight="bold"); L(250, y + 32, b, "middle", 12, "#3d4c5c")
@@ -250,7 +250,7 @@ L(500, 568, "J1 via M16 gland", size=12, color="#3d4c5c")
 L(560, GB + 30, "Ground bus / battery −", "middle", 14, weight="bold")
 # legend
 ly = 670
-for i, (col, w, txt) in enumerate(((RED, 7, "horn current (see cable table)"), (RED, 3, "control, 0.75 mm²"),
+for i, (col, w, txt) in enumerate(((RED, 7, "horn current, 4 mm² (mast run 13.5 m)"), (RED, 3, "control, 0.75 mm²"),
                                    (YEL, 3, "COIL− (relay pin 85), 0.75 mm²"), (BLK, 3, "ground"))):
     x = (40, 380, 640, 960)[i]
     t.append(f"<line x1='{x}' y1='{ly-5}' x2='{x+36}' y2='{ly-5}' stroke='{col}' stroke-width='{w}'/>")
