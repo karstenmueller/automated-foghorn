@@ -143,7 +143,7 @@ Cross-section for at most 5 % voltage drop (cable length = out and back):
 
 Example installation on a Contessa 32: horn just below the (single) spreader, keel-stepped mast with the cable inside it, battery, horn fuse and relay K1 in the quarter berth about 1.5 m aft of the chart table, controller at the chart table.
 
-Assumptions: spreader 5.94 m (19'6") above the coach roof, horn 0.5 m below it; cable leaves the mast about 1.5 m below deck; mast foot to chart table about 3.5 m of cable run \[UNSICHER: estimated, measure on board\]; 10 % added to every length.
+Assumptions: spreader 5.94 m (19'6") above the coach roof, horn 0.5 m below it; cable leaves the mast about 1.5 m below deck; mast foot to chart table about 3.5 m of cable run (estimated, measure on board); 10 % added to every length.
 
 | No. | From → to | Length | Cross-section | Fuse |
 | --- | --- | --- | --- | --- |
