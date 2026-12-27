@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Karsten <https://github.com/karstenmueller>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Weekly version updates as pull requests into development.
+# Weekly version updates as pull requests into dev.
 # Commit types ci and build never trigger a release (tools/release.py).
 # A new version is only offered after it has been public for a week, so a
 # hijacked release has time to be found and pulled first.
@@ -15,7 +15,7 @@ updates:
   # actions pinned to commit SHAs in .github/workflows/
   - package-ecosystem: github-actions
     directory: /
-    target-branch: development
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -33,7 +33,7 @@ updates:
   # rp2040js and uf2 for the emulator test
   - package-ecosystem: npm
     directory: /tools/emu
-    target-branch: development
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday

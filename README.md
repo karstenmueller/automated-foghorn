@@ -145,8 +145,8 @@ which the outputs are set up at start.
 
 ## Development and releases
 
-* Work happens on the `development` branch. Every push runs CI.
-* A release is a pull request from `development` into `main`. CI runs the
+* Work happens on the `dev` branch. Every push runs CI.
+* A release is a pull request from `dev` into `main`. CI runs the
   same checks on the pull request.
 * After the merge, CI works out the next version from the commit messages
   since the last release tag (`tools/release.py`), builds `foghorn.uf2` with
@@ -154,12 +154,12 @@ which the outputs are set up at start.
   release notes grouped by commit type. The version lives only in the tag;
   nothing is committed back to `main`.
 * Dependabot proposes updates for the pinned GitHub Actions and the
-  emulator's npm packages every Monday, as pull requests into `development`
+  emulator's npm packages every Monday, as pull requests into `dev`
   (commit types `ci` and `build`, so they never trigger a release). It offers
   a version only after it has been public for a week.
-* CI then fast-forwards `development` to `main`, so the next pull request
-  starts from the release. If `development` already has new commits, CI warns
-  and `main` has to be merged into `development` by hand.
+* CI then fast-forwards `dev` to `main`, so the next pull request
+  starts from the release. If `dev` already has new commits, CI warns
+  and `main` has to be merged into `dev` by hand.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 They decide the version step:
@@ -180,7 +180,7 @@ the version `<x.y.z>-dev.<commit>`; a local build without CI reports
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the host tests
 with gcc and clang, the tests of the release script and a check that the SVG
 drawings match `tools/draw_diagrams.py`. The firmware build (`Build foghorn.uf2`)
-runs on pull requests and on `main`, not on every push to `development`.
+runs on pull requests and on `main`, not on every push to `dev`.
 
 ## Licence
 
