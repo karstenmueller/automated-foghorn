@@ -1,12 +1,33 @@
 # automated-foghorn
 
 Automatic COLREGS Rule 35 fog signals for a small yacht, built around a
-Raspberry Pi Pico. A rotary switch selects the signal, a relay drives the
-existing horn, and the manual horn button stays wired in parallel, so it
-always works.
+Raspberry Pi Pico.
 
-Based on Nick Tyler, ["DIY automated fog horn for £30"](https://www.pbo.co.uk/practical-projects/diy-automated-fog-horn-for-30-101300),
-Practical Boat Owner, 15 January 2026.
+## Goals
+
+The project starts from Nick Tyler's ["DIY automated fog horn for £30"](https://www.pbo.co.uk/practical-projects/diy-automated-fog-horn-for-30-101300)
+(Practical Boat Owner, 15 January 2026) and keeps its three ideas: a rotary
+switch selects the signal, a relay drives the existing horn, and the manual
+horn button stays wired in parallel. On top of that, it aims to be:
+
+* **Correct:** every Rule 35 signal a small yacht may need, in the order of
+  the rule, with intervals safely under the two-minute limit.
+* **Simple to build:** a Raspberry Pi Pico on stripboard with common parts,
+  no custom circuit board, no programmer; new firmware is copied over USB.
+* **Affordable:** about £45 for the box, more than the original mainly for
+  the sealed enclosure and switch.
+* **Robust:** a sealed box for the cockpit or chart table, no connection to
+  NMEA 2000 or the engine (D+), no power drawn at Off, and a watchdog that
+  restarts the Pico if it hangs.
+* **Safe when something fails:** the manual button always works, a fault
+  warning never stops the automatic signals, and a stuck button or a missing
+  relay shows on the LED.
+* **Verified before it goes to sea:** firmware tests, a run on an emulated
+  Pico and a simulation of the circuit run on every change.
+* **Open:** firmware, hardware and documentation are published under open
+  licences, so others can build, check and improve it.
+
+## Signals
 
 ![Front panel](docs/images/front-panel.png)
 
